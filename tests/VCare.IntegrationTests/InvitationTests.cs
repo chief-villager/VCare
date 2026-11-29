@@ -24,15 +24,19 @@ public sealed class InvitationTests(SqlServerFixture sql)
             role = "Carer", userName,
         })).StatusCode);
 
-        var link = new Uri(sql.Api.Emails.LinkFor(email, "Invitation"));
+        // Sign-in is by username, so the invitation has to say what it is.
+        var invitation = sql.Api.Emails.Latest(email, "Invitation");
+        Assert.Equal(userName, invitation.UserName);
+        var link = new Uri(invitation.Url);
         Assert.Equal("http://localhost/accept-invite", link.GetLeftPart(UriPartial.Path));
         var query = QueryHelpers.ParseQuery(link.Query);
         using var anonymous = sql.Api.CreateClient();
         Assert.Equal(HttpStatusCode.NoContent, (await anonymous.PostAsJsonAsync("/api/auth/accept-invite",
             new { email, token = query["token"].ToString(), password = "Chosen!Passw0rd" })).StatusCode);
 
+        // Everything they sign in with comes from the email and what they chose.
         Assert.Equal(HttpStatusCode.OK, (await anonymous.PostAsJsonAsync("/api/auth/login",
-            new { userName, password = "Chosen!Passw0rd" })).StatusCode);
+            new { userName = invitation.UserName, password = "Chosen!Passw0rd" })).StatusCode);
         Assert.DoesNotContain(sql.Api.Emails.All, e => e.To == email && e.Kind == "Verification");
     }
 

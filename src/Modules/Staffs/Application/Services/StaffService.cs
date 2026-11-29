@@ -446,7 +446,7 @@ namespace Staffs.Application.Services
             }
             try
             {
-                var sent = await notification.SendInvitationAsync(email, firstName, link.Value, cancellationToken);
+                var sent = await notification.SendInvitationAsync(email, firstName, userName, link.Value, cancellationToken);
                 if (sent.IsFailure)
                 {
                     logger.LogWarning("The invitation for {UserName} was not sent: {Error}", userName, sent.Error.Description);

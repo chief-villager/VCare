@@ -62,7 +62,7 @@ public class StaffDocumentTests
     {
         public Task<Result> SendEmailVerificationLinkAsync(string email, string userName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result> SendPasswordResetLinkAsync(string email, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
-        public Task<Result> SendInvitationAsync(string email, string firstName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result> SendInvitationAsync(string email, string firstName, string userName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class FakeCurrentUser : ICurrentUser

@@ -315,7 +315,7 @@ public class StaffAccountTests
     {
         public Task<Result> SendEmailVerificationLinkAsync(string email, string userName, string url, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
         public Task<Result> SendPasswordResetLinkAsync(string email, string url, CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing should be sent.");
-        public Task<Result> SendInvitationAsync(string email, string firstName, string url, CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing should be sent.");
+        public Task<Result> SendInvitationAsync(string email, string firstName, string userName, string url, CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing should be sent.");
     }
 
     private sealed class Caller(Guid userId) : ICurrentUser

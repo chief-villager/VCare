@@ -47,18 +47,21 @@ namespace Notifications.Application
             return Result.Success();
         }
 
-        public async Task<Result> SendInvitationAsync(string email, string firstName, string url, CancellationToken cancellationToken)
+        public async Task<Result> SendInvitationAsync(string email, string firstName, string userName, string url, CancellationToken cancellationToken)
         {
             if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(url))
             {
                 return Result.Failure(new Error("400","Email and link are required", ErrorKind.Validation));
             }
 
-            // The name is whatever the admin typed, so it is encoded before it goes into the HTML.
+            // Sign-in is by username, so the email has to say what it is. The name and
+            // the username are whatever the admin typed, so both are encoded before
+            // they go into the HTML.
             var body = $"""
                 <p>Hello {WebUtility.HtmlEncode(firstName)},</p>
                 <p>You've been added to VCare. Choose your password to activate your account:</p>
                 <p><a href="{url}">Set my password</a></p>
+                <p>Your username is <b>{WebUtility.HtmlEncode(userName)}</b>. You'll sign in with it and the password you choose.</p>
                 <p>The link works once. If you weren't expecting this, you can ignore this message.</p>
                 """;
             await emailSender.SendAsync(email,"You're invited to VCare",body,cancellationToken);
