@@ -33,7 +33,8 @@ namespace Staffs.Application.Services.Interface
         /// </summary>
         Task<Result<CreateStaffResponse>> CreateStaffForCareHomeAsync(Guid careHomeId, CreateStaffRequest staffRequest, CancellationToken cancellationToken);
 
-        /// <summary>Checks these staff details could be created, writing nothing.</summary>
+        /// <summary>Checks these staff details could be created by <see cref="CreateStaffForCareHomeAsync"/>,
+        /// password included, writing nothing.</summary>
         Task<Result> ValidateNewStaffAsync(CreateStaffRequest staffRequest);
 
         /// <summary>An invited member of staff chooses their password with the token from their invitation.</summary>

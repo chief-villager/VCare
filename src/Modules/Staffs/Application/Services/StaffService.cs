@@ -168,10 +168,17 @@ namespace Staffs.Application.Services
             return await CreateAsync(currentUser.CareHomeId, staffRequest, GeneratePassword(), invite: true, cancellationToken);
         }
 
-        public Task<Result> ValidateNewStaffAsync(CreateStaffRequest staffRequest) =>
-            authService.ValidateNewUserAsync(staffRequest.UserName, staffRequest.Email,
-                string.IsNullOrWhiteSpace(staffRequest.Password) ? GeneratePassword() : staffRequest.Password,
-                staffRequest.Role);
+        // Registration's check before it writes anything, so it refuses what
+        // CreateStaffForCareHomeAsync would: the first admin needs a password.
+        public async Task<Result> ValidateNewStaffAsync(CreateStaffRequest staffRequest)
+        {
+            if (string.IsNullOrWhiteSpace(staffRequest.Password))
+            {
+                return Result.Failure(StaffErrors.PasswordRequired);
+            }
+            return await authService.ValidateNewUserAsync(staffRequest.UserName, staffRequest.Email,
+                staffRequest.Password, staffRequest.Role);
+        }
 
         // The registration endpoint refuses a missing password before it creates the
         // home; this is the backstop.

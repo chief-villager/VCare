@@ -2,6 +2,7 @@ using System.Net;
 using System.Net.Http.Json;
 using System.Text.Json;
 using Microsoft.AspNetCore.WebUtilities;
+using Microsoft.Data.SqlClient;
 using Xunit;
 
 namespace VCare.IntegrationTests;
@@ -97,15 +98,21 @@ public sealed class InvitationTests(SqlServerFixture sql)
     public async Task Registering_a_home_still_needs_the_admins_password()
     {
         var (email, userName) = Unique("first");
+        var officeEmail = $"office.{userName}@home.test";
+        var before = await CareHomeRowsAsync(officeEmail);
         using var anonymous = sql.Api.CreateClient();
         var refused = await anonymous.PostAsJsonAsync("/api/carehome", new
         {
-            careHome = new { name = "Birch House", address = "3 High Street", email = $"office.{userName}@home.test", timeZoneId = "Europe/London" },
+            careHome = new { name = "Birch House", address = "3 High Street", email = officeEmail, timeZoneId = "Europe/London" },
             // The first admin can't be invited: there is no admin yet to invite them, and no home to invite them to.
             admin = new { firstName = "Bo", lastName = "Admin", email, phoneNumber = "07000000011", address = "3 High Street", userName },
         });
 
         await AssertRefusedAsync(refused, HttpStatusCode.BadRequest, "Staffs.PasswordRequired");
+        // Refused before anything was written. The cleanup after a failed admin deletes
+        // the home outright, so its audit rows are what would show it had been made.
+        Assert.Equal(before, await CareHomeRowsAsync(officeEmail));
+        Assert.Equal(0, before.Homes);
     }
 
     private sealed record Invited(Guid StaffId, string Email, string UserName, string Token);
@@ -123,6 +130,24 @@ public sealed class InvitationTests(SqlServerFixture sql)
         var token = QueryHelpers.ParseQuery(new Uri(sql.Api.Emails.LinkFor(email, "Invitation")).Query)["token"].ToString();
         Assert.NotEmpty(token);
         return new Invited(staffId, email, userName, token);
+    }
+
+    // The tests in this collection run one at a time, so no other registration can
+    // move the audit count in between.
+    private async Task<(int Homes, int Audited)> CareHomeRowsAsync(string email)
+    {
+        await using var connection = new SqlConnection(sql.ConnectionString);
+        await connection.OpenAsync();
+        // Row-level security hides every care home from a connection that hasn't said whose data it reads.
+        await using var command = new SqlCommand("""
+            EXEC sp_set_session_context N'AllCareHomes', 1;
+            SELECT (SELECT COUNT(*) FROM CareHomes.CareHomes WHERE Email = @email),
+                   (SELECT COUNT(*) FROM audit.AuditEntries WHERE EntityType = N'CareHome');
+            """, connection);
+        command.Parameters.AddWithValue("@email", email);
+        await using var reader = await command.ExecuteReaderAsync();
+        Assert.True(await reader.ReadAsync());
+        return (reader.GetInt32(0), reader.GetInt32(1));
     }
 
     private static Task<HttpResponseMessage> AcceptAsync(HttpClient client, Invited invited, string password) =>
