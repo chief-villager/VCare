@@ -46,6 +46,8 @@ public class StaffDocumentTests
         public Task<Result> ValidateNewUserAsync(string username, string email, string password, string roleName) => throw new NotSupportedException();
         public Task<Result> LogoutAsync(string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> GenerateEmailVerificationLinkAsync(string email) => throw new NotSupportedException();
+        public Task<Result<string>> GenerateInvitationLinkAsync(string email) => throw new NotSupportedException();
+        public Task<Result> AcceptInvitationAsync(string email, string token, string password) => throw new NotSupportedException();
         public Task<bool> NeedsEmailVerificationAsync(string email) => throw new NotSupportedException();
         public Task<Result> VerifyEmailAsync(string email, string token) => throw new NotSupportedException();
         public Task<Result<string?>> GetPasswordResetcode(string email) => throw new NotSupportedException();
@@ -60,6 +62,7 @@ public class StaffDocumentTests
     {
         public Task<Result> SendEmailVerificationLinkAsync(string email, string userName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result> SendPasswordResetLinkAsync(string email, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result> SendInvitationAsync(string email, string firstName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class FakeCurrentUser : ICurrentUser
@@ -94,7 +97,7 @@ public class StaffDocumentTests
         var bucket = new Bucket();
         var service = new StaffService(new FakeStaff(staff), new NoAuth(), new FakeCurrentUser(), bucket,
             Options.Create(new StorageEntity { BaseUrl = "https://example.invalid", BucketName = "vcare" }),
-            new NoEmail(), NullLogger<StaffService>.Instance);
+            new NoEmail(), Options.Create(new Hosting()), NullLogger<StaffService>.Instance);
         return (service, bucket, staff);
     }
 

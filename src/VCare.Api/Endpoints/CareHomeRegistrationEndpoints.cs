@@ -1,3 +1,4 @@
+using Staffs.Domain.Errors;
 using VCare.Api.Dtos;
 using VCare.Api.Services;
 using VCare.SharedKernel.Results;
@@ -21,6 +22,12 @@ namespace VCare.Api.Endpoints
             CareHomeRegistrationService registrationService,
             CancellationToken cancellationToken)
         {
+            // The first admin can't be invited: nobody yet could invite them. Refused
+            // here, before anything is written, because the home and its admin are
+            // saved by two modules with no transaction between them.
+            if (string.IsNullOrWhiteSpace(request.Admin.Password))
+                return Result.Failure(StaffErrors.PasswordRequired).ToProblem();
+
             var response = await registrationService.RegisterAsync(request, cancellationToken);
             return response.IsFailure
                 ? response.ToProblem()

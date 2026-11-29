@@ -71,7 +71,7 @@ tables or types. The host is a thin composition root that wires the modules toge
 | Module | What it owns |
 |---|---|
 | CareHomes | Care home registration and details |
-| Staffs | Staff accounts, roles (Carer, Admin), login, email confirmation, password reset, refresh tokens |
+| Staffs | Staff accounts, roles (Carer, Admin), invitations, login, email confirmation, password reset, refresh tokens |
 | Patients | Resident profiles |
 | CarePlans | Care plans, diagnoses, goals and interventions |
 | Medications | Medication orders, dose schedules, administrations, outcome codes, the MAR chart |
@@ -160,8 +160,10 @@ keys:
 |---|---|
 | `ConnectionStrings:Default` | SQL Server connection string |
 | `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `Jwt:DurationInMinutes` | Signing and lifetime of login tokens |
-| `Hosting:BaseUrl` | Public URL of the API, including `https://`. Used in email verification links |
+| `Hosting:BaseUrl` | Public URL of the API, including `https://`. Used in email verification links when `Hosting:VerifyEmailPageUrl` isn't set |
 | `Hosting:ResetPasswordPageUrl` | Front-end page that asks for a new password. Password reset emails link here with `email` and `token` in the query string |
+| `Hosting:VerifyEmailPageUrl` (optional) | Front-end page that confirms an email address. Verification emails link here with `email` and `token` in the query string, and the page passes them to `GET /api/auth/verify-email`. Without it, the link goes to that endpoint directly |
+| `Hosting:AcceptInvitePageUrl` (optional) | Front-end page where an invited member of staff chooses their password. Invitation emails link here with `email` and `token` in the query string, and the page posts them with the password to `POST /api/auth/accept-invite`. Without it, staff can't be invited, only created with a password |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:User`, `Smtp:Password`, `Smtp:FromAddress`, `Smtp:FromName`, `Smtp:UseSsl` | Outgoing email |
 | `Storage:BaseUrl`, `Storage:BucketName` | S3 storage for documents and images |
 | `Jwt:MaxSessionHours` (optional, default 12) | The longest a sign-in lasts, however often it is refreshed |
@@ -256,11 +258,11 @@ token stops working as soon as its holder is deactivated, changes role or resets
 
 | Area | Routes |
 |---|---|
-| Registration | `POST /api/carehome` (register a care home and its admin) |
-| Auth | `/api/auth/login`, `/logout`, `/refresh`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/Reset_password`. Apps get the refresh token in the body and send it back in the body; the office web app gets it in a cookie (see below) |
+| Registration | `POST /api/carehome` (register a care home and its admin, who chooses their password here: the first admin can't be invited) |
+| Auth | `/api/auth/login`, `/logout`, `/refresh`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/Reset_password`, `/accept-invite` (an invited member of staff sets their password, which also confirms their email; the link works once). Apps get the refresh token in the body and send it back in the body; the office web app gets it in a cookie (see below) |
 | Me | `GET /api/me` (who is signed in, their role, and their care home with its time zone) |
 | Care home | `GET /api/carehome/me` (any staff), `PUT /api/carehome/me` (admins) |
-| Staff | `/api/staff` (`GET` lists the home's staff by name, without contact details), plus `/{staffId}/document`, `/{staffId}/profile-image`, `/{staffId}/deactivate` and `/{staffId}/reactivate` |
+| Staff | `/api/staff` (`GET` lists the home's staff by name, without contact details; `POST` without `password` emails the person an invitation to choose their own, and with one emails them a link to verify their email), plus `/{staffId}/document`, `/{staffId}/profile-image`, `/{staffId}/deactivate` and `/{staffId}/reactivate` |
 | Patients | `/api/patient`, plus `/{patientId}/document` and `/{patientId}/profile-image` |
 | Resident record | `/api/patient/{patientId}/care-details` (NHS number, GP, room, admission date), `/weights`, `/attorneys`, `/attorneys/{attorneyId}/remove`, `/discharge`, `/death`, `/readmit` |
 | Audit trail | `GET /api/patient/{patientId}/audit` (admins), newest first; `?before=` and `?take=` to page |

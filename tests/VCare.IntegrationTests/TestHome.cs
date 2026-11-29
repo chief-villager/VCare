@@ -89,7 +89,7 @@ public sealed class TestHomes(SqlServerFixture sql)
         var body = await registered.Content.ReadFromJsonAsync<JsonElement>();
         var adminId = body.GetProperty("adminStaffId").GetGuid();
 
-        // The verification email goes nowhere in tests; confirm the address directly.
+        // Nothing here follows the verification email; confirm the address directly.
         await using (var connection = new SqlConnection(sql.ConnectionString))
         {
             await connection.OpenAsync();

@@ -29,8 +29,17 @@ namespace Staffs.Application.Services.Interface
         /// <summary>Ends a session by revoking every live token in its family.</summary>
         Task<Result> LogoutAsync (string refreshToken, CancellationToken cancellationToken);
 
-        /// <summary>Builds the link a user follows to verify their email address.</summary>
+        /// <summary>Builds the link a user follows to verify their email address: the
+        /// app's page when Hosting:VerifyEmailPageUrl is set, the API's endpoint otherwise.</summary>
         Task<Result<string>> GenerateEmailVerificationLinkAsync(string email);
+
+        /// <summary>Builds the link to the app's accept-invite page where a new member of
+        /// staff chooses their password. Fails when Hosting:AcceptInvitePageUrl isn't set.</summary>
+        Task<Result<string>> GenerateInvitationLinkAsync(string email);
+
+        /// <summary>Sets the password with the token from an invitation link and confirms
+        /// the email, which following the link proved. The link works once.</summary>
+        Task<Result> AcceptInvitationAsync(string email, string token, string password);
 
         /// <summary>True only when a user with this email exists and has not verified it.</summary>
         Task<bool> NeedsEmailVerificationAsync(string email);

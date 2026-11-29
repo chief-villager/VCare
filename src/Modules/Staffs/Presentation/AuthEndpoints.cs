@@ -28,6 +28,7 @@ namespace Staffs.Presentation
             auth.MapPost("/verify-email/resend",ResendVerificationLink).RequireRateLimiting(AuthRateLimits.SendsEmail);
             auth.MapPost("/forgot-password",RequestPasswordReset).RequireRateLimiting(AuthRateLimits.SendsEmail);
             auth.MapPost("/Reset_password",ResetPassword).RequireRateLimiting(AuthRateLimits.SignIn);
+            auth.MapPost("/accept-invite",AcceptInvitation).RequireRateLimiting(AuthRateLimits.SignIn);
         }
 
         private static readonly Error NoRefreshToken =
@@ -120,6 +121,14 @@ namespace Staffs.Presentation
         {
             var response = await staffService.ResetPasswordAsync(request.Email,request.Token,request.Password);
             return response.IsFailure ? response.ToProblem() : TypedResults.Ok();
+        }
+
+        // The app's accept-invite page posts the email and token from the invitation
+        // link, with the password the new member of staff chose. They sign in after.
+        public static async Task<IResult>AcceptInvitation(AcceptInvitationRequest request, IStaffService staffService)
+        {
+            var response = await staffService.AcceptInvitationAsync(request.Email,request.Token,request.Password);
+            return response.IsFailure ? response.ToProblem() : TypedResults.NoContent();
         }
     }
 }

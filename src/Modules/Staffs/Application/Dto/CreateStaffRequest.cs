@@ -5,6 +5,8 @@ using System.Threading.Tasks;
 
 namespace Staffs.Application.Dto
 {
+    // Without a password, the staff member is invited by email to choose their own.
+    // Last, so it can default: the contract then shows it as optional.
     public record CreateStaffRequest(
         string FirstName,
         string LastName,
@@ -12,8 +14,8 @@ namespace Staffs.Application.Dto
         string PhoneNumber,
         string Address,
         string Role,
-        string Password,
-        string UserName
+        string UserName,
+        string? Password = null
     );
 
     public record UpdateStaffRequest(

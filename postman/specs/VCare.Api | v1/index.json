@@ -1181,6 +1181,28 @@
         }
       }
     },
+    "/api/auth/accept-invite": {
+      "post": {
+        "tags": [
+          "Auth"
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AcceptInvitationRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
     "/api/patient/{patientId}/visit": {
       "get": {
         "tags": [
@@ -1959,6 +1981,25 @@
   },
   "components": {
     "schemas": {
+      "AcceptInvitationRequest": {
+        "required": [
+          "email",
+          "token",
+          "password"
+        ],
+        "type": "object",
+        "properties": {
+          "email": {
+            "type": "string"
+          },
+          "token": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          }
+        }
+      },
       "AssignStaffRequest": {
         "required": [
           "staffId"
@@ -2197,7 +2238,6 @@
           "phoneNumber",
           "address",
           "role",
-          "password",
           "userName"
         ],
         "type": "object",
@@ -2220,11 +2260,14 @@
           "role": {
             "type": "string"
           },
-          "password": {
-            "type": "string"
-          },
           "userName": {
             "type": "string"
+          },
+          "password": {
+            "type": [
+              "null",
+              "string"
+            ]
           }
         }
       },

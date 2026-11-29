@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.VisualBasic;
@@ -26,6 +27,7 @@ namespace Staffs.Application.Services
         ICurrentUser currentUser,
         IDocumentService documentService, IOptions<StorageEntity> options,
         INotification notification,
+        IOptions<Hosting> hosting,
         ILogger<StaffService> logger) : IStaffService
     {
         //move this to congiguration file later.
@@ -148,15 +150,42 @@ namespace Staffs.Application.Services
             ));
         }
 
-        // New staff belong to the care home of the caller creating them.
-        public Task<Result<CreateStaffResponse>> CreateStaffAsync(CreateStaffRequest staffRequest, CancellationToken cancellationToken) =>
-            CreateStaffForCareHomeAsync(currentUser.CareHomeId, staffRequest, cancellationToken);
+        // New staff belong to the care home of the caller creating them. Without a
+        // password they are invited to choose their own.
+        public async Task<Result<CreateStaffResponse>> CreateStaffAsync(CreateStaffRequest staffRequest, CancellationToken cancellationToken)
+        {
+            if (!string.IsNullOrWhiteSpace(staffRequest.Password))
+            {
+                return await CreateAsync(currentUser.CareHomeId, staffRequest, staffRequest.Password, invite: false, cancellationToken);
+            }
+
+            // Checked before anything is written: an account whose invitation can't
+            // be sent is one nobody can ever sign into.
+            if (string.IsNullOrWhiteSpace(hosting.Value.AcceptInvitePageUrl))
+            {
+                return Result.Failure<CreateStaffResponse>(StaffErrors.InvitationsNotConfigured);
+            }
+            return await CreateAsync(currentUser.CareHomeId, staffRequest, GeneratePassword(), invite: true, cancellationToken);
+        }
 
         public Task<Result> ValidateNewStaffAsync(CreateStaffRequest staffRequest) =>
             authService.ValidateNewUserAsync(staffRequest.UserName, staffRequest.Email,
-                staffRequest.Password, staffRequest.Role);
+                string.IsNullOrWhiteSpace(staffRequest.Password) ? GeneratePassword() : staffRequest.Password,
+                staffRequest.Role);
 
+        // The registration endpoint refuses a missing password before it creates the
+        // home; this is the backstop.
         public async Task<Result<CreateStaffResponse>> CreateStaffForCareHomeAsync(Guid careHomeId, CreateStaffRequest staffRequest, CancellationToken cancellationToken)
+        {
+            if (string.IsNullOrWhiteSpace(staffRequest.Password))
+            {
+                return Result.Failure<CreateStaffResponse>(StaffErrors.PasswordRequired);
+            }
+            return await CreateAsync(careHomeId, staffRequest, staffRequest.Password, invite: false, cancellationToken);
+        }
+
+        private async Task<Result<CreateStaffResponse>> CreateAsync(Guid careHomeId, CreateStaffRequest staffRequest,
+            string password, bool invite, CancellationToken cancellationToken)
         {
             if (careHomeId == Guid.Empty)
             {
@@ -173,7 +202,7 @@ namespace Staffs.Application.Services
             // only afterwards keeps its insert inside the transaction
             // CommitandSaveAsync opens; Identity's save would otherwise commit it early.
             var result = await authService.CreateApplicationUser( staff.Id.Value, staffRequest.UserName,
-            staffRequest.Email, staffRequest.Password, staffRequest.PhoneNumber, staffRequest.Role, careHomeId);
+            staffRequest.Email, password, staffRequest.PhoneNumber, staffRequest.Role, careHomeId);
             if (result.IsFailure)
             {
                 return Result.Failure<CreateStaffResponse>(result.Error);
@@ -183,7 +212,16 @@ namespace Staffs.Application.Services
 
             // Sent only once the staff member is saved, and outside the transaction,
             // so a slow or failing mail server can't hold or roll back the insert.
-            await SendEmailVerificationLinkAsync(staffRequest.Email, staffRequest.UserName, cancellationToken);
+            // Accepting the invitation confirms the email, so it replaces the
+            // verification link.
+            if (invite)
+            {
+                await SendInvitationAsync(staffRequest.Email, staffRequest.FirstName, staffRequest.UserName, cancellationToken);
+            }
+            else
+            {
+                await SendEmailVerificationLinkAsync(staffRequest.Email, staffRequest.UserName, cancellationToken);
+            }
             return Result.Success(new CreateStaffResponse(
                 staff.Id.Value,
                 staff.Email,
@@ -394,6 +432,62 @@ namespace Staffs.Application.Services
             {
                 logger.LogError(ex, "Sending the email verification link for {UserName} failed.", userName);
             }
+        }
+
+        // Like the verification link, a failure is logged rather than returned: the
+        // account already exists.
+        private async Task SendInvitationAsync(string email, string firstName, string userName, CancellationToken cancellationToken)
+        {
+            var link = await authService.GenerateInvitationLinkAsync(email);
+            if (link.IsFailure)
+            {
+                logger.LogWarning("Could not build an invitation link for {UserName}: {Error}", userName, link.Error.Description);
+                return;
+            }
+            try
+            {
+                var sent = await notification.SendInvitationAsync(email, firstName, link.Value, cancellationToken);
+                if (sent.IsFailure)
+                {
+                    logger.LogWarning("The invitation for {UserName} was not sent: {Error}", userName, sent.Error.Description);
+                }
+            }
+            catch (Exception ex)
+            {
+                logger.LogError(ex, "Sending the invitation for {UserName} failed.", userName);
+            }
+        }
+
+        // Stands in for the password of someone invited, until they choose their own.
+        // Nobody ever sees it. It meets the password policy: 32 characters with at
+        // least one of each kind the policy asks for.
+        private static string GeneratePassword()
+        {
+            const string upper = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+            const string lower = "abcdefghijklmnopqrstuvwxyz";
+            const string digits = "0123456789";
+            const string symbols = "!@#$%^&*()-_=+[]{}?";
+            Span<char> password = stackalloc char[32];
+            password[0] = upper[RandomNumberGenerator.GetInt32(upper.Length)];
+            password[1] = lower[RandomNumberGenerator.GetInt32(lower.Length)];
+            password[2] = digits[RandomNumberGenerator.GetInt32(digits.Length)];
+            password[3] = symbols[RandomNumberGenerator.GetInt32(symbols.Length)];
+            RandomNumberGenerator.GetItems<char>(upper + lower + digits + symbols, password[4..]);
+            RandomNumberGenerator.Shuffle(password);
+            return new string(password);
+        }
+
+        public async Task<Result> AcceptInvitationAsync(string email, string token, string password)
+        {
+            if (string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(token))
+            {
+                return Result.Failure(StaffErrors.InvalidInvitation);
+            }
+            if (string.IsNullOrWhiteSpace(password))
+            {
+                return Result.Failure(Error.Validation("Auth.PasswordRejected", "Choose a password."));
+            }
+            return await authService.AcceptInvitationAsync(email, token, password);
         }
 
         public async Task<Result> VerifyEmailAsync(string email, string token)

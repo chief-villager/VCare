@@ -1,0 +1,19 @@
+$kind: http-request
+name: /api/auth/accept-invite
+url: "{{baseUrl}}/api/auth/accept-invite"
+method: POST
+description: >-
+  An invited member of staff chooses their password, with the email and token from the link in
+  their invitation. This also confirms their email. 204; the link works once.
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "email": "thomas.anderson@example.com",
+      "token": "string",
+      "password": "string"
+    }
+settings: {}
+order: 1000
