@@ -666,6 +666,7 @@ plan's task *n*.
 | Carers can read the MAR | The month MAR chart opened to `Admin_Or_Carer`. Reads stay audited |
 | Visits by day | `GET /api/visit?day=&mine=` across the home, with each resident's name and room |
 | A witness who really witnessed | `POST /api/auth/witness` (username and password) → a single-use witness token that lasts 5 minutes. Administrations take `WitnessToken` instead of `WitnessStaffId` |
+| Resend a lost or expired invitation | `POST /api/staff/{id}/invite` sends a fresh invitation to someone who hasn't accepted. Invitations expire after a day (Identity's default). This was found while building phase 1 |
 
 ### Phase 5: before the pilot
 
