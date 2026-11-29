@@ -8,8 +8,9 @@ namespace Staffs.Application.Dto
     public record LoginRequest(string UserName, string Password);
 
     // The service hands back a tuple; a named record keeps the wire shape from
-    // serialising as item1/item2.
-    public record LoginResponse(string AccessToken, string RefreshToken);
+    // serialising as item1/item2. RefreshToken is null for the web app, whose
+    // refresh token goes in a cookie instead.
+    public record LoginResponse(string AccessToken, string? RefreshToken);
 
     public record LogoutRequest(string RefreshToken);
 

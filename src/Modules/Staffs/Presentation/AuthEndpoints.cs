@@ -5,8 +5,10 @@ using System.Threading.Tasks;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Routing;
+using Microsoft.Extensions.Options;
 using Staffs.Application.Dto;
 using Staffs.Application.Services.Interface;
+using Staffs.Domain.Entity;
 using Staffs.Infrastructure;
 using VCare.SharedKernel.Results;
 
@@ -28,32 +30,66 @@ namespace Staffs.Presentation
             auth.MapPost("/Reset_password",ResetPassword).RequireRateLimiting(AuthRateLimits.SignIn);
         }
 
-        public static async Task<IResult>Login(LoginRequest request, 
-            IStaffService staffService, CancellationToken cancellationToken)
+        private static readonly Error NoRefreshToken =
+            Error.Unauthorized("Auth.NoRefreshToken", "No refresh token was sent. Sign in again.");
+
+        public static async Task<IResult>Login(LoginRequest request, HttpContext context,
+            IStaffService staffService, IOptions<JwtSettings> jwtOptions, CancellationToken cancellationToken)
         {
             var response = await staffService.LoginStaffAsync(request.UserName,request.Password,cancellationToken);
-            return response.IsFailure
-                ? response.ToProblem()
-                : TypedResults.Ok(new LoginResponse(response.Value.AccessToken, response.Value.RefreshToken));
+            return response.IsFailure ? response.ToProblem() : SignedIn(context, response.Value, jwtOptions.Value);
         }
 
         // Rotation: the presented token is revoked and a fresh pair issued in the
         // same family. Presenting an already-rotated token kills the whole family,
         // so a failure here is 401 and the caller must log in again.
-        public static async Task<IResult>Refresh(RefreshRequest request, 
-            IStaffService staffService, CancellationToken cancellationToken)
+        // The web app's token is only ever its cookie and an app's only ever the
+        // body: a web request with a token in its body has no token.
+        public static async Task<IResult>Refresh(RefreshRequest? request, HttpContext context,
+            IStaffService staffService, IOptions<JwtSettings> jwtOptions, CancellationToken cancellationToken)
         {
-            var response = await staffService.RefreshTokenAsync(request.RefreshToken,cancellationToken);
-            return response.IsFailure
-                ? response.ToProblem()
-                : TypedResults.Ok(new LoginResponse(response.Value.AccessToken, response.Value.RefreshToken));
+            var refreshToken = WebSessionCookie.IsWebClient(context.Request)
+                ? WebSessionCookie.Read(context.Request)
+                : request?.RefreshToken;
+            if (string.IsNullOrWhiteSpace(refreshToken))
+                return Result.Failure(NoRefreshToken).ToProblem();
+
+            var response = await staffService.RefreshTokenAsync(refreshToken,cancellationToken);
+            return response.IsFailure ? response.ToProblem() : SignedIn(context, response.Value, jwtOptions.Value);
         }
 
-        public static async Task<IResult>Logout(LogoutRequest request, 
+        public static async Task<IResult>Logout(LogoutRequest? request, HttpContext context,
             IStaffService staffService, CancellationToken cancellationToken)
         {
-            var response = await staffService.LogoutStaffAsync(request.RefreshToken,cancellationToken);
-            return response.IsFailure ? response.ToProblem() : TypedResults.NoContent();
+            if (!WebSessionCookie.IsWebClient(context.Request))
+            {
+                var response = await staffService.LogoutStaffAsync(request?.RefreshToken ?? string.Empty,cancellationToken);
+                return response.IsFailure ? response.ToProblem() : TypedResults.NoContent();
+            }
+
+            // Signing out of the web app always leaves the browser without the
+            // cookie, whether or not the token in it was still live.
+            var cookie = WebSessionCookie.Read(context.Request);
+            if (!string.IsNullOrWhiteSpace(cookie))
+                _ = await staffService.LogoutStaffAsync(cookie, cancellationToken);
+            WebSessionCookie.Clear(context.Response);
+            return TypedResults.NoContent();
+        }
+
+        // The web app gets its refresh token as a cookie and never sees it; an app
+        // gets it in the body. The cookie lasts as long as a session can, and the
+        // server still refuses the token once it has expired or the session has
+        // run out.
+        private static IResult SignedIn(HttpContext context, (string AccessToken, string RefreshToken) tokens,
+            JwtSettings jwt)
+        {
+            if (!WebSessionCookie.IsWebClient(context.Request))
+                return TypedResults.Ok(new LoginResponse(tokens.AccessToken, tokens.RefreshToken));
+
+            // At least an hour, as RefreshTokenGenerator allows a session.
+            var lifetime = TimeSpan.FromHours(Math.Max(1, jwt.MaxSessionHours));
+            WebSessionCookie.Write(context.Response, tokens.RefreshToken, lifetime);
+            return TypedResults.Ok(new LoginResponse(tokens.AccessToken, null));
         }
 
         // The target of the emailed link: a GET, because the staff member arrives by browser.

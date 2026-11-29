@@ -10,8 +10,9 @@ namespace VCare.Api.Tests;
 
 // Minimal APIs mark every endpoint that binds a form or a file as needing
 // antiforgery validation. The app has no antiforgery middleware, because it
-// signs callers in with bearer tokens only and so has no cookie for a forged
-// cross-site request to ride on. An endpoint still carrying that mark throws
+// signs callers in with bearer tokens only. Its one cookie, the web app's
+// refresh token, is SameSite=Strict and read only with a custom header a
+// cross-site request can't send. An endpoint still carrying that mark throws
 // on every request: every document and profile-image upload returned 500.
 public class EndpointAntiforgeryTests(ApiFactory factory) : IClassFixture<ApiFactory>
 {

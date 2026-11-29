@@ -257,7 +257,7 @@ token stops working as soon as its holder is deactivated, changes role or resets
 | Area | Routes |
 |---|---|
 | Registration | `POST /api/carehome` (register a care home and its admin) |
-| Auth | `/api/auth/login`, `/logout`, `/refresh`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/Reset_password` |
+| Auth | `/api/auth/login`, `/logout`, `/refresh`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/Reset_password`. Apps get the refresh token in the body and send it back in the body; the office web app gets it in a cookie (see below) |
 | Me | `GET /api/me` (who is signed in, their role, and their care home with its time zone) |
 | Care home | `GET /api/carehome/me` (any staff), `PUT /api/carehome/me` (admins) |
 | Staff | `/api/staff` (`GET` lists the home's staff by name, without contact details), plus `/{staffId}/document`, `/{staffId}/profile-image`, `/{staffId}/deactivate` and `/{staffId}/reactivate` |
@@ -270,6 +270,13 @@ token stops working as soon as its holder is deactivated, changes role or resets
 | Medications | `/api/patient/{patientId}/medication`: orders, `/{orderId}/status`, `/due`, `/outstanding`, `/{orderId}/administrations/{scheduleId}`, `/{orderId}/prn-administrations` |
 | MAR chart | `/api/patient/{patientId}/Marchart` |
 | Visits | `/api/patient/{patientId}/visit`: schedule, `/{visitId}/assign`, `/check-in`, `/check-out`, `/cancel` |
+
+The office web app sends `X-VCare-Client: web` on its `/api/auth` calls. For those, the refresh
+token never appears in a body: login and refresh set it in the `vcare_refresh` cookie
+(`HttpOnly; Secure; SameSite=Strict; Path=/api/auth`, lasting `Jwt:MaxSessionHours`), refresh and
+logout read it from there and ignore any token in the body, and logout clears it. The access token
+is still in the body, and the web app keeps it in memory. Without the header the cookie is ignored.
+Refresh with no token returns 401 with code `Auth.NoRefreshToken`.
 
 Enums are sent by name; requests accept names.
 
