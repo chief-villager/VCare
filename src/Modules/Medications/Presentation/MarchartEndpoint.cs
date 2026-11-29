@@ -1,3 +1,4 @@
+using Medications.Application.Services;
 using Medications.Application.Services.Interfaces;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -12,7 +13,8 @@ namespace Medications.Presentation
         public static void AddMarchartEndpoint(this IEndpointRouteBuilder app)
         {
             var marchart = app.MapGroup("api/patient/{patientId:Guid}/Marchart").WithTags("Marchart").RequireAuthorization();
-            marchart.MapGet("/", GetMarChart).RequireAuthorization("Admin_Role");
+            marchart.MapGet("/", GetMarChart).RequireAuthorization("Admin_Role")
+                .Produces<MarChartResponse>(StatusCodes.Status200OK);
 
         }
 

@@ -20,8 +20,7 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
     public async Task The_committed_openapi_document_matches_what_the_api_serves()
     {
         // The document is only mapped in Development; the shared factory runs as Testing.
-        using var development = factory.WithWebHostBuilder(b => b.UseEnvironment("Development"));
-        var served = JsonNode.Parse(await development.CreateClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+        var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
         var path = Path.Combine(RepoRoot(), "postman", "specs", "VCare.Api | v1", "index.json");
         var committed = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
 
@@ -40,6 +39,64 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
             "The API's OpenAPI document has changed. Regenerate it: " +
             "VCARE_UPDATE_OPENAPI=1 dotnet test tests/VCare.Api.Tests --filter OpenApiContractTests");
     }
+
+    // Success responses that really carry no body, with the reason each is allowed to say nothing.
+    private static readonly Dictionary<string, string> NoBody = new()
+    {
+        ["PUT /api/carehome/me 200"] = "returns Ok() with no body",
+        ["POST /api/auth/Reset_password 200"] = "returns Ok() with no body",
+        ["PUT /api/patient/{patientId}/medication/{orderId}/status 200"] = "returns Ok() with no body",
+        ["PUT /api/patient/{patientId}/careplan/{carePlanId} 200"] = "returns Ok() with no body",
+        ["POST /api/patient/{patientId}/careplan 201"] = "returns Created(location) with no body; the new plan's id is the Location header",
+    };
+
+    [Fact]
+    public async Task Every_route_that_returns_a_body_says_what_it_returns()
+    {
+        var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+        var silent = new List<string>();
+        foreach (var (path, item) in served["paths"]!.AsObject())
+        foreach (var (method, operation) in item!.AsObject())
+        foreach (var (status, response) in operation!["responses"]!.AsObject())
+        {
+            if (status is not ("200" or "201")) continue;
+            var name = $"{method.ToUpperInvariant()} {path} {status}";
+            if (NoBody.ContainsKey(name)) continue;
+            if (response!["content"] is not JsonObject content || content.Count == 0) silent.Add(name);
+            else if (content["application/json"] is JsonObject json && json["schema"] is null) silent.Add(name);
+        }
+        Assert.True(silent.Count == 0, "These say nothing about what they return:\n" + string.Join("\n", silent));
+    }
+
+    [Fact]
+    public async Task Enums_are_documented_as_the_names_the_api_sends()
+    {
+        var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+        var schemas = served["components"]!["schemas"]!.AsObject();
+        var list = served["paths"]!["/api/patient"]?["get"]?["responses"]?["200"]?["content"]?["application/json"]?["schema"];
+        Assert.NotNull(list);
+        var item = Resolve(list!["items"] ?? list, schemas);
+        var residency = Resolve(item["properties"]!["residency"]!, schemas);
+        // The enum lists names, not numbers (the schema itself carries no "type").
+        var names = residency["enum"]!.AsArray();
+        Assert.All(names, v => Assert.Equal(JsonValueKind.String, v!.GetValueKind()));
+        Assert.Contains(names, v => v!.GetValue<string>() == "Current");
+    }
+
+    // Follows a local $ref (and a single-entry allOf wrapper) into components.schemas.
+    private static JsonNode Resolve(JsonNode node, JsonObject schemas)
+    {
+        while (true)
+        {
+            if (node["allOf"] is JsonArray { Count: 1 } all) { node = all[0]!; continue; }
+            if (node["$ref"] is not JsonNode r) return node;
+            node = schemas[r.GetValue<string>().Split('/').Last()]!;
+        }
+    }
+
+    // The document is only mapped in Development; the shared factory runs as Testing.
+    private HttpClient DevelopmentClient() =>
+        factory.WithWebHostBuilder(b => b.UseEnvironment("Development")).CreateClient();
 
     private static string WithServers(JsonObject served, JsonNode? servers)
     {

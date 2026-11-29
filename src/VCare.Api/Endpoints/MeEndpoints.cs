@@ -12,7 +12,8 @@ namespace VCare.Api.Endpoints
         {
             // In the host because it reads two modules: the caller's staff record and their care home.
             var me = app.MapGroup("/api/me").WithTags("Me").RequireAuthorization();
-            me.MapGet("/", GetMe).RequireAuthorization("Admin_Or_Carer");
+            me.MapGet("/", GetMe).RequireAuthorization("Admin_Or_Carer")
+                .Produces<MeResponse>(StatusCodes.Status200OK);
         }
 
         public static async Task<IResult> GetMe(

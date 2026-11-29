@@ -61,7 +61,8 @@ public static class AuditModule
         // Who did what to a resident's record, and who looked at it. For admins.
         app.MapGet("/api/patient/{patientId:Guid}/audit", GetResidentTrail)
             .WithTags("Audit")
-            .RequireAuthorization("Admin_Role");
+            .RequireAuthorization("Admin_Role")
+            .Produces<IReadOnlyList<AuditEntryResponse>>(StatusCodes.Status200OK);
     }
 
     private static async Task<IResult> GetResidentTrail(Guid patientId, DateTimeOffset? before, int? take, AuditTrail trail,

@@ -48,7 +48,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AuditEntryResponse"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -69,8 +79,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -80,7 +97,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/PatientListItem"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -103,7 +130,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PatientResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -133,8 +167,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -183,7 +217,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedFileResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -212,7 +253,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
           }
         }
       }
@@ -253,7 +301,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedFileResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -274,7 +329,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
           }
         }
       }
@@ -297,7 +369,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentListItem"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -320,7 +402,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergiesResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -351,7 +440,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AllergyRecordedResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -373,8 +469,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -415,8 +511,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -439,7 +535,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AbsenceResponse"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -470,7 +576,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AbsenceStartedResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -502,8 +615,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -535,8 +648,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -559,7 +672,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/WeightResponse"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -590,7 +713,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WeightRecordedResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -622,8 +752,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -655,8 +785,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -688,8 +818,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -712,7 +842,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/AttorneyResponse"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -743,7 +883,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttorneyRecordedResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -784,8 +931,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -806,8 +953,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateStaffResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -817,7 +971,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/StaffListItem"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -840,7 +1004,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/StaffResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -870,8 +1041,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -920,7 +1091,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedFileResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -949,7 +1127,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/octet-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
           }
         }
       }
@@ -990,7 +1175,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/UploadedFileResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -1011,7 +1203,24 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "image/jpeg": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/png": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
           }
         }
       }
@@ -1034,7 +1243,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DocumentListItem"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1066,8 +1285,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1089,8 +1308,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1112,7 +1331,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1140,7 +1366,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1167,8 +1400,8 @@
           }
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1198,7 +1431,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
           }
         }
       }
@@ -1219,8 +1459,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "202": {
+            "description": "Accepted"
           }
         }
       }
@@ -1241,8 +1481,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "202": {
+            "description": "Accepted"
           }
         }
       }
@@ -1285,8 +1525,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1309,7 +1549,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/VisitResponse"
+                  }
+                }
+              }
+            }
           }
         }
       },
@@ -1340,7 +1590,18 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "format": "uuid"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1372,7 +1633,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1413,8 +1681,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1445,8 +1713,8 @@
           }
         ],
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1487,8 +1755,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1529,8 +1797,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "204": {
+            "description": "No Content"
           }
         }
       }
@@ -1562,8 +1830,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CreateMedicationOrderResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1595,7 +1870,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DueSlot"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1627,7 +1912,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/DueSlot"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -1659,7 +1954,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationOrderResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1752,7 +2054,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationAdministrationResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1794,7 +2103,14 @@
         },
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MedicationAdministrationResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1843,7 +2159,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MarChartResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -1855,7 +2178,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CareHomeResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -1898,7 +2228,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarePlanResponse"
+                }
+              }
+            }
           }
         }
       },
@@ -1928,8 +2265,8 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Created"
           }
         }
       }
@@ -1994,7 +2331,17 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "#/components/schemas/CarePlanVersionSummary"
+                  }
+                }
+              }
+            }
           }
         }
       }
@@ -2027,7 +2374,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CarePlanVersionResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2048,8 +2402,15 @@
           "required": true
         },
         "responses": {
-          "200": {
-            "description": "OK"
+          "201": {
+            "description": "Created",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RegisterCareHomeResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2061,7 +2422,14 @@
         ],
         "responses": {
           "200": {
-            "description": "OK"
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
           }
         }
       }
@@ -2069,6 +2437,75 @@
   },
   "components": {
     "schemas": {
+      "AbsenceKind": {
+        "enum": [
+          "Hospital",
+          "Leave",
+          "Discharged",
+          "Deceased"
+        ]
+      },
+      "AbsenceResponse": {
+        "required": [
+          "id",
+          "kind",
+          "startedAt",
+          "endedAt",
+          "note",
+          "recordedByStaffId",
+          "endedByStaffId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AbsenceKind"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "endedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "note": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "recordedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "endedByStaffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "AbsenceStartedResponse": {
+        "required": [
+          "absenceId"
+        ],
+        "type": "object",
+        "properties": {
+          "absenceId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "AcceptInvitationRequest": {
         "required": [
           "email",
@@ -2088,6 +2525,103 @@
           }
         }
       },
+      "AllergiesResponse": {
+        "required": [
+          "status",
+          "allergies"
+        ],
+        "type": "object",
+        "properties": {
+          "status": {
+            "$ref": "#/components/schemas/AllergyStatus"
+          },
+          "allergies": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/AllergyResponse"
+            }
+          }
+        }
+      },
+      "AllergyRecordedResponse": {
+        "required": [
+          "allergyId"
+        ],
+        "type": "object",
+        "properties": {
+          "allergyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AllergyResponse": {
+        "required": [
+          "id",
+          "substance",
+          "reaction",
+          "severity",
+          "recordedAt",
+          "recordedByStaffId",
+          "removedAt",
+          "removalReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "substance": {
+            "type": "string"
+          },
+          "reaction": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "severity": {
+            "$ref": "#/components/schemas/AllergySeverity"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "removalReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AllergySeverity": {
+        "enum": [
+          "Unknown",
+          "Mild",
+          "Moderate",
+          "Severe"
+        ]
+      },
+      "AllergyStatus": {
+        "enum": [
+          "Unknown",
+          "NoKnownAllergies",
+          "HasAllergies"
+        ]
+      },
       "AssignStaffRequest": {
         "required": [
           "staffId"
@@ -2097,6 +2631,141 @@
           "staffId": {
             "type": "string",
             "format": "uuid"
+          }
+        }
+      },
+      "AttorneyKind": {
+        "enum": [
+          "HealthAndWelfare",
+          "PropertyAndFinancialAffairs"
+        ]
+      },
+      "AttorneyRecordedResponse": {
+        "required": [
+          "attorneyId"
+        ],
+        "type": "object",
+        "properties": {
+          "attorneyId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "AttorneyResponse": {
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "phone",
+          "email",
+          "registeredOn",
+          "recordedAt",
+          "recordedByStaffId",
+          "removedAt",
+          "removalReason"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "kind": {
+            "$ref": "#/components/schemas/AttorneyKind"
+          },
+          "phone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "email": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "registeredOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "recordedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "removedAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "removalReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "AuditEntryResponse": {
+        "required": [
+          "occurredAt",
+          "staffId",
+          "action",
+          "entityType",
+          "entityId",
+          "detail",
+          "changes"
+        ],
+        "type": "object",
+        "properties": {
+          "occurredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "staffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "action": {
+            "type": "string"
+          },
+          "entityType": {
+            "type": "string"
+          },
+          "entityId": {
+            "type": "string"
+          },
+          "detail": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "changes": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/JsonElement"
+              }
+            ]
           }
         }
       },
@@ -2143,6 +2812,149 @@
           },
           "password": {
             "type": "string"
+          }
+        }
+      },
+      "CareHomeResponse": {
+        "required": [
+          "id",
+          "name",
+          "address",
+          "email",
+          "timeZoneId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "name": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "timeZoneId": {
+            "type": "string"
+          }
+        }
+      },
+      "CarePlanResponse": {
+        "required": [
+          "id",
+          "patientId",
+          "goal",
+          "staffId",
+          "diagnoses",
+          "createdDate",
+          "modifiedDate",
+          "version"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "staffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnosisResponse"
+            }
+          },
+          "createdDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "modifiedDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "version": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
+      "CarePlanVersionResponse": {
+        "required": [
+          "number",
+          "goal",
+          "diagnoses",
+          "editedByStaffId",
+          "editedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "goal": {
+            "type": "string"
+          },
+          "diagnoses": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/DiagnosisResponse"
+            }
+          },
+          "editedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "CarePlanVersionSummary": {
+        "required": [
+          "number",
+          "editedByStaffId",
+          "editedAt"
+        ],
+        "type": "object",
+        "properties": {
+          "number": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "editedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "editedAt": {
+            "type": "string",
+            "format": "date-time"
           }
         }
       },
@@ -2318,6 +3130,22 @@
           }
         }
       },
+      "CreateMedicationOrderResponse": {
+        "required": [
+          "orderId",
+          "medicationName"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          }
+        }
+      },
       "CreateStaffRequest": {
         "required": [
           "firstName",
@@ -2359,6 +3187,26 @@
           }
         }
       },
+      "CreateStaffResponse": {
+        "required": [
+          "id",
+          "email",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "email": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          }
+        }
+      },
       "DeactivateStaffRequest": {
         "required": [
           "reason"
@@ -2371,6 +3219,31 @@
         }
       },
       "DiagnosisInput": {
+        "required": [
+          "name",
+          "goalDescription",
+          "intervention"
+        ],
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "goalDescription": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "intervention": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
+      "DiagnosisResponse": {
         "required": [
           "name",
           "goalDescription",
@@ -2417,6 +3290,51 @@
           }
         }
       },
+      "DocumentListItem": {
+        "required": [
+          "key",
+          "fileName"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          },
+          "fileName": {
+            "type": "string"
+          }
+        }
+      },
+      "DueSlot": {
+        "required": [
+          "orderId",
+          "medicationName",
+          "scheduleId",
+          "dose",
+          "dueAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "dueAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
       "EmailRequest": {
         "required": [
           "email"
@@ -2443,10 +3361,35 @@
           }
         }
       },
+      "FeedingTask": {
+        "required": [
+          "note",
+          "isCompleted"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "FrequencyType": {
+        "enum": [
+          "DailyAtTimes",
+          "IntervalDays",
+          "SpecificWeekdays",
+          "Prn",
+          "OneOff"
+        ]
+      },
       "IFormFile": {
         "type": "string",
         "format": "binary"
       },
+      "JsonElement": {},
       "LoginRequest": {
         "required": [
           "userName",
@@ -2462,6 +3405,24 @@
           }
         }
       },
+      "LoginResponse": {
+        "required": [
+          "accessToken",
+          "refreshToken"
+        ],
+        "type": "object",
+        "properties": {
+          "accessToken": {
+            "type": "string"
+          },
+          "refreshToken": {
+            "type": [
+              "null",
+              "string"
+            ]
+          }
+        }
+      },
       "LogoutRequest": {
         "required": [
           "refreshToken"
@@ -2470,6 +3431,640 @@
         "properties": {
           "refreshToken": {
             "type": "string"
+          }
+        }
+      },
+      "MarCellResponse": {
+        "required": [
+          "dueAt",
+          "dose",
+          "state",
+          "administrationId",
+          "outcomeLetter",
+          "outcomeName",
+          "administeredAt",
+          "administeredByStaffId",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "dueAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "dose": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "state": {
+            "$ref": "#/components/schemas/MarCellState"
+          },
+          "administrationId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "outcomeLetter": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "outcomeName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "administeredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "administeredByStaffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isLate": {
+            "type": "boolean",
+            "default": false
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "witnessedByStaffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "MarCellState": {
+        "enum": [
+          "NotDue",
+          "Missed",
+          "Signed",
+          "Due",
+          "NotRecorded",
+          "Away"
+        ]
+      },
+      "MarChartResponse": {
+        "required": [
+          "patientId",
+          "year",
+          "month",
+          "from",
+          "to",
+          "rows"
+        ],
+        "type": "object",
+        "properties": {
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "year": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "month": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "from": {
+            "type": "string",
+            "format": "date"
+          },
+          "to": {
+            "type": "string",
+            "format": "date"
+          },
+          "rows": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarRowResponse"
+            }
+          }
+        }
+      },
+      "MarRowResponse": {
+        "required": [
+          "orderId",
+          "medicationName",
+          "route",
+          "instructions",
+          "isPrn",
+          "prnIndication",
+          "isControlledDrug",
+          "status",
+          "cells",
+          "statusChanges"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "route": {
+            "$ref": "#/components/schemas/MedicationRouteEnum"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isPrn": {
+            "type": "boolean"
+          },
+          "prnIndication": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isControlledDrug": {
+            "type": "boolean"
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "cells": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MarCellResponse"
+            }
+          },
+          "statusChanges": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/StatusChangeResponse"
+            }
+          }
+        }
+      },
+      "MedicationAdministrationResponse": {
+        "required": [
+          "id",
+          "orderId",
+          "scheduledFor",
+          "administeredAt",
+          "outcomeCodeId",
+          "administeredByStaffId",
+          "notes"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "scheduledFor": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "administeredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "outcomeCodeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "administeredByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "notes": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isLate": {
+            "type": "boolean",
+            "default": false
+          },
+          "reason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "doseGiven": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "witnessedByStaffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          }
+        }
+      },
+      "MedicationOrderResponse": {
+        "required": [
+          "orderId",
+          "medicationName",
+          "route",
+          "instructions",
+          "startDate",
+          "endDate",
+          "prescriber",
+          "isPrn",
+          "prnIndication",
+          "prnMinIntervalMinutes",
+          "prnMaxDose24h",
+          "isControlledDrug",
+          "schedules",
+          "status",
+          "createdAt"
+        ],
+        "type": "object",
+        "properties": {
+          "orderId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "medicationName": {
+            "type": "string"
+          },
+          "route": {
+            "$ref": "#/components/schemas/MedicationRouteEnum"
+          },
+          "instructions": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "startDate": {
+            "type": "string",
+            "format": "date"
+          },
+          "endDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "prescriber": {
+            "type": "string"
+          },
+          "isPrn": {
+            "type": "boolean"
+          },
+          "prnIndication": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "prnMinIntervalMinutes": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "prnMaxDose24h": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "isControlledDrug": {
+            "type": "boolean"
+          },
+          "schedules": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ScheduleResponse"
+            }
+          },
+          "status": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "prnMaxDosesPer24h": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "null",
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "createdByStaffId": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "uuid"
+          },
+          "allergyOverrideReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "statusChanges": {
+            "type": [
+              "null",
+              "array"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/StatusChangeResponse"
+            }
+          }
+        }
+      },
+      "MedicationRouteEnum": {
+        "enum": [
+          "ORAL",
+          "SUBLINGUAL",
+          "BUCCAL",
+          "NASAL",
+          "OPHTHALMIC",
+          "OTIC",
+          "TOPICAL",
+          "TRANSDERMAL",
+          "INHALATION",
+          "RECTAL",
+          "VAGINAL",
+          "INTRAVENOUS",
+          "INTRAMUSCULAR",
+          "SUBCUTANEOUS",
+          "INTRADERMAL",
+          "INTRAOSSEOUS",
+          "EPIDURAL",
+          "INTRATHECAL",
+          "ENTERAL",
+          "GASTROSTOMY",
+          "JEJUNOSTOMY",
+          "NEBULISATION"
+        ]
+      },
+      "MedicationTask": {
+        "required": [
+          "note",
+          "isCompleted"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "isCompleted": {
+            "type": "boolean"
+          }
+        }
+      },
+      "MeResponse": {
+        "required": [
+          "staffId",
+          "firstName",
+          "lastName",
+          "role",
+          "careHome"
+        ],
+        "type": "object",
+        "properties": {
+          "staffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "careHome": {
+            "$ref": "#/components/schemas/CareHomeResponse"
+          }
+        }
+      },
+      "OrderStatus": {
+        "enum": [
+          "Active",
+          "Discontinued",
+          "Suspended"
+        ]
+      },
+      "PatientListItem": {
+        "required": [
+          "id",
+          "fullName",
+          "dateOfBirth",
+          "allergyStatus",
+          "room",
+          "residency",
+          "hasPhoto",
+          "away"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "allergyStatus": {
+            "$ref": "#/components/schemas/AllergyStatus"
+          },
+          "room": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "residency": {
+            "$ref": "#/components/schemas/ResidencyStatus"
+          },
+          "hasPhoto": {
+            "type": "boolean"
+          },
+          "away": {
+            "oneOf": [
+              {
+                "type": "null"
+              },
+              {
+                "$ref": "#/components/schemas/AbsenceKind"
+              }
+            ]
+          }
+        }
+      },
+      "PatientResponse": {
+        "required": [
+          "id",
+          "fullName",
+          "dateOfBirth"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fullName": {
+            "type": "string"
+          },
+          "dateOfBirth": {
+            "type": "string",
+            "format": "date"
+          },
+          "allergyStatus": {
+            "$ref": "#/components/schemas/AllergyStatus"
+          },
+          "nhsNumber": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "room": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gpName": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gpPractice": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "gpPhone": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "admittedOn": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "residency": {
+            "$ref": "#/components/schemas/ResidencyStatus"
+          },
+          "leftAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "latestWeightKg": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "null",
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "latestWeightMeasuredAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          },
+          "hasPhoto": {
+            "type": "boolean",
+            "default": false
+          }
+        }
+      },
+      "PersonalCareTask": {
+        "required": [
+          "note",
+          "isCompleted"
+        ],
+        "type": "object",
+        "properties": {
+          "note": {
+            "type": "string"
+          },
+          "isCompleted": {
+            "type": "boolean"
           }
         }
       },
@@ -2697,6 +4292,23 @@
           }
         }
       },
+      "RegisterCareHomeResponse": {
+        "required": [
+          "careHomeId",
+          "adminStaffId"
+        ],
+        "type": "object",
+        "properties": {
+          "careHomeId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "adminStaffId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
       "RegisterPatientRequest": {
         "required": [
           "firstname",
@@ -2786,6 +4398,14 @@
           }
         }
       },
+      "ResidencyStatus": {
+        "enum": [
+          "Current",
+          "Discharged",
+          "Deceased"
+        ],
+        "default": "Current"
+      },
       "ScheduleRequest": {
         "required": [
           "dose",
@@ -2855,6 +4475,77 @@
           }
         }
       },
+      "ScheduleResponse": {
+        "required": [
+          "scheduleId",
+          "dose",
+          "fType",
+          "times",
+          "intervalDays",
+          "daysOfWeek",
+          "anchorDate",
+          "effectiveFrom",
+          "effectiveTo",
+          "sequence"
+        ],
+        "type": "object",
+        "properties": {
+          "scheduleId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "dose": {
+            "type": "string"
+          },
+          "fType": {
+            "$ref": "#/components/schemas/FrequencyType"
+          },
+          "times": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "time"
+            }
+          },
+          "intervalDays": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          },
+          "daysOfWeek": {
+            "type": "string"
+          },
+          "anchorDate": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "effectiveFrom": {
+            "type": "string",
+            "format": "date"
+          },
+          "effectiveTo": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date"
+          },
+          "sequence": {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        }
+      },
       "ScheduleVisitRequest": {
         "required": [
           "visitDays",
@@ -2872,6 +4563,78 @@
           "visitTime": {
             "type": "string",
             "format": "time"
+          }
+        }
+      },
+      "StaffListItem": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "role",
+          "isActive"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean"
+          }
+        }
+      },
+      "StaffResponse": {
+        "required": [
+          "id",
+          "firstName",
+          "lastName",
+          "email",
+          "phoneNumber",
+          "address",
+          "role"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "address": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string"
+          },
+          "isActive": {
+            "type": "boolean",
+            "default": true
+          },
+          "hasPhoto": {
+            "type": "boolean",
+            "default": false
           }
         }
       },
@@ -2900,6 +4663,39 @@
             ]
           }
         }
+      },
+      "StatusChangeResponse": {
+        "required": [
+          "from",
+          "to",
+          "changedAt",
+          "changedByStaffId",
+          "reason"
+        ],
+        "type": "object",
+        "properties": {
+          "from": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "to": {
+            "$ref": "#/components/schemas/OrderStatus"
+          },
+          "changedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "changedByStaffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "reason": {
+            "type": "string"
+          }
+        }
+      },
+      "Stream": {
+        "type": "string",
+        "format": "binary"
       },
       "UpdateCareDetailsRequest": {
         "required": [
@@ -3122,6 +4918,168 @@
               "null",
               "string"
             ]
+          }
+        }
+      },
+      "UploadedFileResponse": {
+        "required": [
+          "key"
+        ],
+        "type": "object",
+        "properties": {
+          "key": {
+            "type": "string"
+          }
+        }
+      },
+      "VisitRecordResponse": {
+        "required": [
+          "id",
+          "staffId",
+          "status",
+          "feeding",
+          "medication",
+          "personalCare",
+          "checkedInAt",
+          "checkedOutAt"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "staffId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "status": {
+            "type": "string"
+          },
+          "feeding": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/FeedingTask"
+            }
+          },
+          "medication": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MedicationTask"
+            }
+          },
+          "personalCare": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/PersonalCareTask"
+            }
+          },
+          "checkedInAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "checkedOutAt": {
+            "type": [
+              "null",
+              "string"
+            ],
+            "format": "date-time"
+          }
+        }
+      },
+      "VisitResponse": {
+        "required": [
+          "id",
+          "patientId",
+          "visitDay",
+          "visitTime",
+          "isCancelled",
+          "cancellationReason",
+          "staffIds",
+          "records"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "patientId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "visitDay": {
+            "type": "string",
+            "format": "date"
+          },
+          "visitTime": {
+            "type": "string",
+            "format": "time"
+          },
+          "isCancelled": {
+            "type": "boolean"
+          },
+          "cancellationReason": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "staffIds": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "format": "uuid"
+            }
+          },
+          "records": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/VisitRecordResponse"
+            }
+          }
+        }
+      },
+      "WeightRecordedResponse": {
+        "required": [
+          "weightId"
+        ],
+        "type": "object",
+        "properties": {
+          "weightId": {
+            "type": "string",
+            "format": "uuid"
+          }
+        }
+      },
+      "WeightResponse": {
+        "required": [
+          "id",
+          "kilograms",
+          "measuredAt",
+          "recordedByStaffId"
+        ],
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "kilograms": {
+            "pattern": "^-?(?:0|[1-9]\\d*)(?:\\.\\d+)?$",
+            "type": [
+              "number",
+              "string"
+            ],
+            "format": "double"
+          },
+          "measuredAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "recordedByStaffId": {
+            "type": "string",
+            "format": "uuid"
           }
         }
       }

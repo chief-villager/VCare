@@ -21,14 +21,21 @@ namespace Staffs.Presentation
             // A caller with no usable token is the normal case here: this group is
             // how they get one. The paths match the callback links AuthService builds.
             var auth = app.MapGroup("/api/auth").WithTags("Auth").AllowAnonymous();
-            auth.MapPost("/login",Login).RequireRateLimiting(AuthRateLimits.SignIn);
-            auth.MapPost("/refresh",Refresh).RequireRateLimiting(AuthRateLimits.SignIn);
-            auth.MapPost("/logout",Logout).RequireRateLimiting(AuthRateLimits.SignIn);
-            auth.MapGet("/verify-email",VerifyEmail).RequireRateLimiting(AuthRateLimits.SignIn);
-            auth.MapPost("/verify-email/resend",ResendVerificationLink).RequireRateLimiting(AuthRateLimits.SendsEmail);
-            auth.MapPost("/forgot-password",RequestPasswordReset).RequireRateLimiting(AuthRateLimits.SendsEmail);
+            auth.MapPost("/login",Login).RequireRateLimiting(AuthRateLimits.SignIn)
+                .Produces<LoginResponse>(StatusCodes.Status200OK);
+            auth.MapPost("/refresh",Refresh).RequireRateLimiting(AuthRateLimits.SignIn)
+                .Produces<LoginResponse>(StatusCodes.Status200OK);
+            auth.MapPost("/logout",Logout).RequireRateLimiting(AuthRateLimits.SignIn)
+                .Produces(StatusCodes.Status204NoContent);
+            auth.MapGet("/verify-email",VerifyEmail).RequireRateLimiting(AuthRateLimits.SignIn)
+                .Produces<string>(StatusCodes.Status200OK);
+            auth.MapPost("/verify-email/resend",ResendVerificationLink).RequireRateLimiting(AuthRateLimits.SendsEmail)
+                .Produces(StatusCodes.Status202Accepted);
+            auth.MapPost("/forgot-password",RequestPasswordReset).RequireRateLimiting(AuthRateLimits.SendsEmail)
+                .Produces(StatusCodes.Status202Accepted);
             auth.MapPost("/Reset_password",ResetPassword).RequireRateLimiting(AuthRateLimits.SignIn);
-            auth.MapPost("/accept-invite",AcceptInvitation).RequireRateLimiting(AuthRateLimits.SignIn);
+            auth.MapPost("/accept-invite",AcceptInvitation).RequireRateLimiting(AuthRateLimits.SignIn)
+                .Produces(StatusCodes.Status204NoContent);
         }
 
         private static readonly Error NoRefreshToken =

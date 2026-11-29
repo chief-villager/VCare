@@ -14,7 +14,8 @@ namespace VCare.Api.Endpoints
             // It lives in the host, not in CareHomes, because it drives two modules.
             var registration = app.MapGroup("/api/carehome").WithTags("CareHome").AllowAnonymous();
             // Creates an account and sends an email, so it shares that rate limit.
-            registration.MapPost("/",RegisterCareHome).RequireRateLimiting(Staffs.Infrastructure.AuthRateLimits.SendsEmail);
+            registration.MapPost("/",RegisterCareHome).RequireRateLimiting(Staffs.Infrastructure.AuthRateLimits.SendsEmail)
+                .Produces<RegisterCareHomeResponse>(StatusCodes.Status201Created);
         }
 
         public static async Task<IResult> RegisterCareHome(
