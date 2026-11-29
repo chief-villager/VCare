@@ -18,6 +18,7 @@ using VCare.SharedKernel.Services;
 using Notifications;
 using Scalar.AspNetCore;
 using CarePlans.Presentation;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Amazon;
@@ -42,6 +43,7 @@ if (!builder.Environment.IsDevelopment())
 // An unhandled exception becomes a plain problem+json 500. Without this the
 // default response in Production is an empty 500, and in Development a stack trace.
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Traces: a span for each request, each outgoing HTTP call (S3) and each SQL
 // command, plus VCare's own (VCare.*, such as the missed-dose job), so one slow or

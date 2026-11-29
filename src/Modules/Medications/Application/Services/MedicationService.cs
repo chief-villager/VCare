@@ -407,7 +407,7 @@ namespace Medications.Application.Services
                     s.FType,
                     [.. s.Times],
                     s.IntervalDays,
-                    s.DaysOfWeek,
+                    s.DaysOfWeek.ToString(),
                     s.AnchorDate,
                     s.EffectiveFrom,
                     s.EffectiveTo,

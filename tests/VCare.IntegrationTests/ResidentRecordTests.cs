@@ -32,13 +32,13 @@ public class ResidentRecordTests(SqlServerFixture sql)
         Assert.Equal("9434765919", summary.GetProperty("nhsNumber").GetString());
         Assert.Equal("12", summary.GetProperty("room").GetString());
         Assert.Equal(61.4m, summary.GetProperty("latestWeightKg").GetDecimal());
-        Assert.Equal(0, summary.GetProperty("residency").GetInt32()); // Current
+        Assert.Equal("Current", summary.GetProperty("residency").GetString());
         var attorney = Assert.Single((await api.GetFromJsonAsync<JsonElement>($"/api/patient/{resident}/attorneys")).EnumerateArray());
         Assert.Equal("Tunde Ade", attorney.GetProperty("name").GetString());
 
         Assert.Equal(HttpStatusCode.NoContent, (await api.PostAsJsonAsync($"/api/patient/{resident}/discharge", new { destination = "Home with family" })).StatusCode);
         summary = await api.GetFromJsonAsync<JsonElement>($"/api/patient/{resident}");
-        Assert.Equal(1, summary.GetProperty("residency").GetInt32()); // Discharged
+        Assert.Equal("Discharged", summary.GetProperty("residency").GetString());
         var leftAt = summary.GetProperty("leftAt").GetDateTime();
 
         // What Medications reads: the resident is away from the discharge on, for good.
@@ -53,7 +53,7 @@ public class ResidentRecordTests(SqlServerFixture sql)
 
         Assert.Equal(HttpStatusCode.NoContent, (await api.PostAsJsonAsync($"/api/patient/{resident}/readmit", new { at = (DateTime?)null })).StatusCode);
         summary = await api.GetFromJsonAsync<JsonElement>($"/api/patient/{resident}");
-        Assert.Equal(0, summary.GetProperty("residency").GetInt32());
+        Assert.Equal("Current", summary.GetProperty("residency").GetString());
     }
 
     [Fact]
@@ -73,7 +73,7 @@ public class ResidentRecordTests(SqlServerFixture sql)
 
         var listed = Assert.Single(list, r => r.GetProperty("id").GetGuid() == resident);
         Assert.Equal("7", listed.GetProperty("room").GetString());
-        Assert.Equal(0, listed.GetProperty("residency").GetInt32());
+        Assert.Equal("Current", listed.GetProperty("residency").GetString());
         Assert.False(listed.TryGetProperty("nhsNumber", out _));
         Assert.False(listed.TryGetProperty("gpName", out _));
         Assert.False(listed.TryGetProperty("latestWeightKg", out _));

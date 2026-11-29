@@ -271,6 +271,8 @@ token stops working as soon as its holder is deactivated, changes role or resets
 | MAR chart | `/api/patient/{patientId}/Marchart` |
 | Visits | `/api/patient/{patientId}/visit`: schedule, `/{visitId}/assign`, `/check-in`, `/check-out`, `/cancel` |
 
+Enums are sent by name; requests accept names.
+
 The full request and response shapes are in the Postman collection and the OpenAPI spec under
 [`postman/`](postman/).
 
