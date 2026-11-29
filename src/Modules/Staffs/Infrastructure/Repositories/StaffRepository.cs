@@ -54,6 +54,17 @@ namespace Staffs.Infrastructure.Repositories
             return await dbContext.CommitandSaveAsync(cancellationToken);
         }
 
+        public async Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default)
+        {
+            return await dbContext.Staffs
+                .AsNoTracking()
+                .Where(s => s.Id == staffId)
+                .SelectMany(s => s.StaffDocuments)
+                .OrderBy(d => d.FileName)
+                .Select(d => new VCare.SharedKernel.Domain.DocumentListItem(d.StorageKeyName, d.FileName))
+                .ToListAsync(cancellationToken);
+        }
+
         public async Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default)
         {
             return await dbContext.Staffs

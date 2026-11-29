@@ -269,6 +269,8 @@ public class StaffAccountTests
         public void Update(Staff s) { }
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) => Task.FromResult(false);
         public Task<IReadOnlyList<Staff>> ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken = default) =>
             throw new NotSupportedException();

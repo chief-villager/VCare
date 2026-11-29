@@ -31,6 +31,9 @@ namespace Patients.Presenstation
             patient.MapPost("/{patientId:Guid}/document",UploadPatientDocument).RequireAuthorization("Admin_Role").DisableAntiforgery();
             patient.MapPost("/{patientId:Guid}/profile-image",UploadProfileImageForPatient).RequireAuthorization("Admin_Role").DisableAntiforgery();
             patient.MapGet("/{patientId:Guid}/document",GetPatientDocument).RequireAuthorization("Admin_Or_Carer");
+            // Every screen that records against a resident shows their photo.
+            patient.MapGet("/{patientId:Guid}/profile-image",GetPatientProfileImage).RequireAuthorization("Admin_Or_Carer");
+            patient.MapGet("/{patientId:Guid}/documents",ListPatientDocuments).RequireAuthorization("Admin_Or_Carer");
 
             // Allergies and absences, which Medications acts on.
             app.AddResidentRecordEndpoints();
@@ -56,6 +59,20 @@ namespace Patients.Presenstation
                 fileDownloadName: VCare.SharedKernel.Domain.StorageKeys.DownloadName(key));
         }
 
+
+        public async static Task<IResult>GetPatientProfileImage(Guid patientId, IPatientService patientService, HttpContext httpContext, CancellationToken cancellationToken)
+        {
+            var result = await patientService.GetProfileImageAsync(new PatientId(patientId), cancellationToken);
+            if (result.IsFailure) return result.ToProblem();
+            httpContext.Response.Headers.CacheControl = "private, max-age=300";
+            return TypedResults.File(result.Value.Content, result.Value.ContentType);
+        }
+
+        public async static Task<IResult>ListPatientDocuments(Guid patientId, IPatientService patientService, CancellationToken cancellationToken)
+        {
+            var result = await patientService.ListDocumentsAsync(new PatientId(patientId), cancellationToken);
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(result.Value);
+        }
 
         public async static Task<IResult>RegisterPatient(RegisterPatientRequest request, IPatientService patientService, CancellationToken cancellationToken)
         {

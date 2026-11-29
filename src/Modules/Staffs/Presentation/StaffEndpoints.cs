@@ -28,6 +28,9 @@ namespace Staffs.Presentation
             staff.MapPost("/{staffId:Guid}/document",UploadStaffDocument).RequireAuthorization("Admin_Role").DisableAntiforgery();
             staff.MapPost("/{staffId:Guid}/profile-image",UploadProfileImageForStaff).RequireAuthorization("Admin_Role").DisableAntiforgery();
             staff.MapGet("/{staffId:Guid}/document",GetStaffDocument).RequireAuthorization("Admin_Role");
+            // Carers see colleagues' photos on the MAR chart and the witness picker; the HR documents stay admin-only.
+            staff.MapGet("/{staffId:Guid}/profile-image",GetStaffProfileImage).RequireAuthorization("Admin_Or_Carer");
+            staff.MapGet("/{staffId:Guid}/documents",ListStaffDocuments).RequireAuthorization("Admin_Role");
             // For someone who leaves or is suspended. Their records keep their name.
             staff.MapPost("/{staffId:Guid}/deactivate",DeactivateStaff).RequireAuthorization("Admin_Role");
             staff.MapPost("/{staffId:Guid}/reactivate",ReactivateStaff).RequireAuthorization("Admin_Role");
@@ -50,6 +53,20 @@ namespace Staffs.Presentation
             return result.IsFailure ? result.ToProblem() : TypedResults.File(result.Value.Content, result.Value.ContentType,
                 // A download, never shown inline, under the name it was uploaded with.
                 fileDownloadName: VCare.SharedKernel.Domain.StorageKeys.DownloadName(key));
+        }
+
+        public static async Task<IResult>GetStaffProfileImage(Guid staffId, IStaffService staffService, HttpContext httpContext, CancellationToken cancellationToken)
+        {
+            var result = await staffService.GetProfileImageAsync(new StaffId(staffId), cancellationToken);
+            if (result.IsFailure) return result.ToProblem();
+            httpContext.Response.Headers.CacheControl = "private, max-age=300";
+            return TypedResults.File(result.Value.Content, result.Value.ContentType);
+        }
+
+        public static async Task<IResult>ListStaffDocuments(Guid staffId, IStaffService staffService, CancellationToken cancellationToken)
+        {
+            var result = await staffService.ListDocumentsAsync(new StaffId(staffId), cancellationToken);
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(result.Value);
         }
 
         public static async Task<IResult>DeactivateStaff(Guid staffId, DeactivateStaffRequest request,

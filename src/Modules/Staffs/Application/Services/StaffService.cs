@@ -131,6 +131,38 @@ namespace Staffs.Application.Services
             return [.. staff.Select(s => new StaffListItem(s.Id.Value, s.FirstName, s.LastName, s.Role, s.IsActive))];
         }
 
+        public async Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(StaffId staffId, CancellationToken cancellationToken)
+        {
+            var staff = await staffRepository.GetByIdAsync(staffId, cancellationToken);
+            if (staff is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(new Error("404", "Staff not found", ErrorKind.NotFound));
+            }
+            if (currentUser.CareHomeId != staff.CareHomeId.Value)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(new Error("403", "You are not authorized to view this staff member's photo", ErrorKind.Forbidden));
+            }
+            if (staff.ProfilePictureUrl is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(Error.NotFound("Staffs.NoPhoto", "This member of staff has no photo."));
+            }
+            return Result.Success(await documentService.GetProfileImageAsync(staff.ProfilePictureUrl, options.Value.BucketName, cancellationToken));
+        }
+
+        public async Task<Result<IReadOnlyList<DocumentListItem>>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken)
+        {
+            var staff = await staffRepository.GetByIdAsync(staffId, cancellationToken);
+            if (staff is null)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("404", "Staff not found", ErrorKind.NotFound));
+            }
+            if (currentUser.CareHomeId != staff.CareHomeId.Value)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("403", "You are not authorized to view documents for this staff", ErrorKind.Forbidden));
+            }
+            return Result.Success(await staffRepository.ListDocumentsAsync(staffId, cancellationToken));
+        }
+
         public async Task<Result<StaffResponse>> GetStaffByIdAsync(StaffId id, CancellationToken cancellationToken)
         {
             var result = await staffRepository.GetByIdAsync(id, cancellationToken);
@@ -146,7 +178,8 @@ namespace Staffs.Application.Services
                 PhoneNumber: result.PhoneNumber,
                 Address: result.Address,
                 Role: result.Role,
-                IsActive: result.IsActive
+                IsActive: result.IsActive,
+                HasPhoto: result.ProfilePictureUrl is not null
             ));
         }
 

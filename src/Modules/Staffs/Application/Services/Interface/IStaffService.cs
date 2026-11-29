@@ -13,6 +13,8 @@ namespace Staffs.Application.Services.Interface
     {
         Task<Result<string>> UploadProfileImageForStaffAsync(StaffId staffId, IFormFile formFile, CancellationToken cancellationToken);
         Task<Result<string>> UploadStaffDocumentAsync(StaffId staffId, IFormFile formFile,string fileName, CancellationToken cancellationToken);
+        Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(StaffId staffId, CancellationToken cancellationToken);
+        Task<Result<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken);
         Task<Result<(Stream Content, string ContentType)>> GetStaffDocumentsAsync(StaffId staffId, string key, CancellationToken cancellationToken);
         /// <summary>Everyone in the caller's care home, deactivated staff included, without contact details.</summary>
         Task<IReadOnlyList<StaffListItem>> ListStaffAsync(CancellationToken cancellationToken);

@@ -78,6 +78,38 @@ internal  class PatientService(
             return Result.Success(document);
         }
 
+        public async Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(PatientId patientId, CancellationToken cancellationToken)
+        {
+            var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
+            if (patient is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(new Error("404", "Patient not found", ErrorKind.NotFound));
+            }
+            if (currentUser.CareHomeId != patient.CareHomeId.Value)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(new Error("403", "You are not authorized to view this patient's photo", ErrorKind.Forbidden));
+            }
+            if (patient.ProfilePictureUrl is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(Error.NotFound("Patients.NoPhoto", "This resident has no photo."));
+            }
+            return Result.Success(await documentService.GetProfileImageAsync(patient.ProfilePictureUrl, BucketName, cancellationToken));
+        }
+
+        public async Task<Result<IReadOnlyList<DocumentListItem>>> ListDocumentsAsync(PatientId patientId, CancellationToken cancellationToken)
+        {
+            var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
+            if (patient is null)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("404", "Patient not found", ErrorKind.NotFound));
+            }
+            if (currentUser.CareHomeId != patient.CareHomeId.Value)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("403", "You are not authorized to view documents for this patient", ErrorKind.Forbidden));
+            }
+            return Result.Success(await repository.ListDocumentsAsync(patientId.Value, cancellationToken));
+        }
+
         public async Task<Result<string>> UploadProfileImageForPatientAsync(PatientId patientId, IFormFile formFile, CancellationToken cancellationToken)
         {
             if (formFile.Length <= 0)

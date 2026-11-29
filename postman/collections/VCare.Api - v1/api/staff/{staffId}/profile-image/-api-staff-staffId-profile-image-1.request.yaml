@@ -1,0 +1,10 @@
+$kind: http-request
+name: /api/staff/:staffId/profile-image
+url: "{{baseUrl}}/api/staff/:staffId/profile-image"
+method: GET
+description: >-
+  The staff member's photo, readable by carers too. 404 Staffs.NoPhoto if there is none.
+pathVariables:
+  staffId: d2d0e4fb-b6fd-bde9-e96c-63e0da48a963
+settings: {}
+order: 3000

@@ -31,6 +31,8 @@ public class StaffDocumentTests
             throw new NotSupportedException();
 
         public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(staffId == staff.Id
                 && (staff.ProfilePictureUrl == storageKey || staff.GetDocuments().Any(d => d.StorageKeyName == storageKey)));

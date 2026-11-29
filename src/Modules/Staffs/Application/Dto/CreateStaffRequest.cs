@@ -35,7 +35,8 @@ namespace Staffs.Application.Dto
         string PhoneNumber,
         string Address,
         string Role,
-        bool IsActive = true
+        bool IsActive = true,
+        bool HasPhoto = false
     );
 
     /// <summary>A member of the home as the apps list them: a name to show and no contact details.</summary>

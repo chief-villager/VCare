@@ -86,6 +86,8 @@ public sealed class VCareApi(string connectionString) : WebApplicationFactory<Pr
         {
             services.RemoveAll<INotification>();
             services.AddSingleton<INotification>(Emails);
+            services.RemoveAll<IDocumentService>();
+            services.AddSingleton<IDocumentService>(new InMemoryDocuments());
         });
     }
 

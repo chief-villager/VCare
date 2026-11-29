@@ -1,0 +1,10 @@
+$kind: http-request
+name: /api/staff/:staffId/documents
+url: "{{baseUrl}}/api/staff/:staffId/documents"
+method: GET
+description: >-
+  The staff member's documents, by file name, each with the key to download it by. Admins only.
+pathVariables:
+  staffId: d2d0e4fb-b6fd-bde9-e96c-63e0da48a963
+settings: {}
+order: 3000

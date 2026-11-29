@@ -14,6 +14,7 @@ internal interface IPatientRepository
 
     /// <summary>True when the storage key is one of this patient's documents or
     /// their profile image: the only objects a download for them may return.</summary>
+    Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(Guid patientId, CancellationToken cancellationToken = default);
     Task<bool> OwnsStorageKeyAsync(Guid patientId, string storageKey, CancellationToken cancellationToken = default);
 
     /// <summary>True when another resident of the caller's care home has this NHS number.</summary>
