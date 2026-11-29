@@ -37,6 +37,16 @@ namespace src.Modules.CareHomes.Application.Service
             return Result.Success();
         }
 
+        public async Task<Result<CareHomeResponse>> GetCareHomeAsync(Guid careHomeId, CancellationToken cancellationToken)
+        {
+            var careHome = await careHomeRepository.GetByIdAsync(new CareHomeId(careHomeId), cancellationToken);
+            if (careHome == null)
+            {
+                return Result.Failure<CareHomeResponse>(Error.NotFound("CareHomes.NotFound", "This care home was not found."));
+            }
+            return Result.Success(new CareHomeResponse(careHome.Id.Value, careHome.Name, careHome.Address, careHome.Email, careHome.TimeZoneId));
+        }
+
         public async Task<Result> UpdateCareHomeAsync(Guid careHomeId, UpdateCareHomeRequest request, CancellationToken cancellationToken)
         {
 

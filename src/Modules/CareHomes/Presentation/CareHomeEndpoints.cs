@@ -19,7 +19,15 @@ namespace src.Modules.CareHomes.Presentation
             // Registration lives in the host: a care home is created together with
             // its first admin, which needs the Staffs module too.
             var carehome = app.MapGroup("/api/carehome").WithTags("CareHome").RequireAuthorization();
+            carehome.MapGet("/me",GetCareHome).RequireAuthorization("Admin_Or_Carer");
             carehome.MapPut("/me",UpdateCareHome).RequireAuthorization("Admin_Role");
+        }
+
+        public static async Task<IResult>GetCareHome(
+            ICareHomeService careHomeService,ICurrentUser currentUser, CancellationToken cancellationToken)
+        {
+            var response = await careHomeService.GetCareHomeAsync(currentUser.CareHomeId, cancellationToken);
+            return response.IsFailure ? response.ToProblem() : TypedResults.Ok(response.Value);
         }
 
         public static async Task<IResult>UpdateCareHome(UpdateCareHomeRequest request, 

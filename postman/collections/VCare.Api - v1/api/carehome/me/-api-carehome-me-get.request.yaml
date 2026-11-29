@@ -1,0 +1,6 @@
+$kind: http-request
+name: /api/carehome/me (get)
+url: "{{baseUrl}}/api/carehome/me"
+method: GET
+settings: {}
+order: 500

@@ -1727,6 +1727,16 @@
       }
     },
     "/api/carehome/me": {
+      "get": {
+        "tags": [
+          "CareHome"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      },
       "put": {
         "tags": [
           "CareHome"
@@ -1915,6 +1925,18 @@
           },
           "required": true
         },
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
+      }
+    },
+    "/api/me": {
+      "get": {
+        "tags": [
+          "Me"
+        ],
         "responses": {
           "200": {
             "description": "OK"
@@ -2989,6 +3011,9 @@
     },
     {
       "name": "CarePlan"
+    },
+    {
+      "name": "Me"
     }
   ]
 }

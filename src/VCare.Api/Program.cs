@@ -160,6 +160,7 @@ app.AddCareHomeEndpoint();
 app.AddCarePlanEndpoint();
 app.AddCareHomeRegistrationEndpoint();
 app.AddAuditEndpoints();
+app.AddMeEndpoints();
 
 // The fallback policy requires a signed-in caller everywhere, which also covered
 // the API description: a developer had to have a token to read how to get one.

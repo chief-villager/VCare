@@ -258,7 +258,8 @@ token stops working as soon as its holder is deactivated, changes role or resets
 |---|---|
 | Registration | `POST /api/carehome` (register a care home and its admin) |
 | Auth | `/api/auth/login`, `/logout`, `/refresh`, `/verify-email`, `/verify-email/resend`, `/forgot-password`, `/Reset_password` |
-| Care home | `PUT /api/carehome/me` |
+| Me | `GET /api/me` (who is signed in, their role, and their care home with its time zone) |
+| Care home | `GET /api/carehome/me` (any staff), `PUT /api/carehome/me` (admins) |
 | Staff | `/api/staff` (`GET` lists the home's staff by name, without contact details), plus `/{staffId}/document`, `/{staffId}/profile-image`, `/{staffId}/deactivate` and `/{staffId}/reactivate` |
 | Patients | `/api/patient`, plus `/{patientId}/document` and `/{patientId}/profile-image` |
 | Resident record | `/api/patient/{patientId}/care-details` (NHS number, GP, room, admission date), `/weights`, `/attorneys`, `/attorneys/{attorneyId}/remove`, `/discharge`, `/death`, `/readmit` |
