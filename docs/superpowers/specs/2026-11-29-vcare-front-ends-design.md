@@ -226,6 +226,10 @@ API, both from the same Docker image. Why:
   send a custom header without CORS, and the API allows none, so this blocks cross-site request
   forgery.
 - After a page reload, the app gets a new access token by calling `refresh`.
+- Only one tab refreshes at a time, using the browser's Web Locks API; the other tabs wait and
+  share the result. Refresh rotates the token, so two tabs presenting the same cookie at the same
+  moment look like token reuse, and the server ends the whole session. This was found while
+  building phase 1.
 - The app signs out after 30 minutes idle, because office PCs are shared too.
 - The API already ends a session after 12 hours at most.
 
