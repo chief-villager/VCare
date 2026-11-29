@@ -27,6 +27,9 @@ public class StaffDocumentTests
         public void Update(Staff s) { }
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public Task<IReadOnlyList<Staff>> ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(staffId == staff.Id

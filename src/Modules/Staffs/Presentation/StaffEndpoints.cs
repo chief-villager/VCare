@@ -20,6 +20,8 @@ namespace Staffs.Presentation
             // here needs an authenticated caller to be scoped correctly.
             var staff = app.MapGroup("/api/staff").WithTags("Staff").RequireAuthorization();
             staff.MapPost("/",CreateStaff).RequireAuthorization("Admin_Role");
+            // Names only, for the MAR chart and the witness picker.
+            staff.MapGet("/",ListStaff).RequireAuthorization("Admin_Or_Carer");
             staff.MapGet("/{staffId:Guid}",GetStaff).RequireAuthorization("Admin_Or_Carer");
             staff.MapPut("/{staffId:Guid}",UpdateStaff).RequireAuthorization("Admin_Role");
             // Bearer-token callers only, so no antiforgery token (see PatientEndpoint).
@@ -70,6 +72,12 @@ namespace Staffs.Presentation
             return response.IsFailure 
                 ? response.ToProblem() 
                 : TypedResults.Created($"/api/staff/{response.Value}", response.Value);
+        }
+
+        public static async Task<IResult> ListStaff(IStaffService staffService, CancellationToken cancellationToken)
+        {
+            var list = await staffService.ListStaffAsync(cancellationToken);
+            return TypedResults.Ok(list);
         }
 
         public static async Task<IResult>GetStaff(Guid staffId, 

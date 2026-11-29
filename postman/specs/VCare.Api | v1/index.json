@@ -766,6 +766,16 @@
             "description": "OK"
           }
         }
+      },
+      "get": {
+        "tags": [
+          "Staff"
+        ],
+        "responses": {
+          "200": {
+            "description": "OK"
+          }
+        }
       }
     },
     "/api/staff/{staffId}": {

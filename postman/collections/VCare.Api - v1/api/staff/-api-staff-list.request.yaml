@@ -1,0 +1,6 @@
+$kind: http-request
+name: /api/staff (list)
+url: "{{baseUrl}}/api/staff"
+method: GET
+settings: {}
+order: 1500

@@ -14,6 +14,8 @@ namespace Staffs.Application.Services.Interface
         Task<Result<string>> UploadProfileImageForStaffAsync(StaffId staffId, IFormFile formFile, CancellationToken cancellationToken);
         Task<Result<string>> UploadStaffDocumentAsync(StaffId staffId, IFormFile formFile,string fileName, CancellationToken cancellationToken);
         Task<Result<(Stream Content, string ContentType)>> GetStaffDocumentsAsync(StaffId staffId, string key, CancellationToken cancellationToken);
+        /// <summary>Everyone in the caller's care home, deactivated staff included, without contact details.</summary>
+        Task<IReadOnlyList<StaffListItem>> ListStaffAsync(CancellationToken cancellationToken);
         Task<Result<StaffResponse>> GetStaffByIdAsync(StaffId id, CancellationToken cancellationToken);
         Task<Result<CreateStaffResponse>> CreateStaffAsync(CreateStaffRequest staffRequest, CancellationToken cancellationToken);
 

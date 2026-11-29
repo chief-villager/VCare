@@ -28,6 +28,14 @@ namespace Staffs.Infrastructure.Repositories
             return await dbContext.Staffs.FirstOrDefaultAsync(s => s.Email == email, cancellationToken);
         }
 
+        async Task<IReadOnlyList<Staff>> IStaffRepository.ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken)
+        {
+            return await dbContext.Staffs.AsNoTracking()
+                .Where(s => s.CareHomeId == careHomeId)
+                .OrderBy(s => s.LastName).ThenBy(s => s.FirstName)
+                .ToListAsync(cancellationToken);
+        }
+
         void IStaffRepository.Update(Staff staff)
         {
             dbContext.Staffs.Update(staff);

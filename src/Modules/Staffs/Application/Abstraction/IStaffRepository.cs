@@ -11,6 +11,9 @@ namespace Staffs.Application.Abstraction
         Task<Staff?> GetByIdAsync(VCare.SharedKernel.Abstractions.StaffId id, CancellationToken cancellationToken = default);
         Task<Staff?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+        /// <summary>Everyone in the care home, deactivated staff included, by last name then first name.</summary>
+        Task<IReadOnlyList<Staff>> ListAsync(VCare.SharedKernel.Abstractions.CareHomeId careHomeId, CancellationToken cancellationToken = default);
+
         Task AddAsync(Staff staff, CancellationToken cancellationToken = default);
         
         void Update(Staff staff);

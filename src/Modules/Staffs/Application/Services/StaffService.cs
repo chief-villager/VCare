@@ -123,6 +123,12 @@ namespace Staffs.Application.Services
             return Result.Success(document);
         }
         
+        public async Task<IReadOnlyList<StaffListItem>> ListStaffAsync(CancellationToken cancellationToken)
+        {
+            var staff = await staffRepository.ListAsync(new CareHomeId(currentUser.CareHomeId), cancellationToken);
+            return [.. staff.Select(s => new StaffListItem(s.Id.Value, s.FirstName, s.LastName, s.Role, s.IsActive))];
+        }
+
         public async Task<Result<StaffResponse>> GetStaffByIdAsync(StaffId id, CancellationToken cancellationToken)
         {
             var result = await staffRepository.GetByIdAsync(id, cancellationToken);

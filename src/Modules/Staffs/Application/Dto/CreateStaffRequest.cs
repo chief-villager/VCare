@@ -36,6 +36,9 @@ namespace Staffs.Application.Dto
         bool IsActive = true
     );
 
+    /// <summary>A member of the home as the apps list them: a name to show and no contact details.</summary>
+    public record StaffListItem(Guid Id, string FirstName, string LastName, string Role, bool IsActive);
+
     public record DeactivateStaffRequest(string Reason);
 
     public record CreateStaffResponse(

@@ -270,6 +270,9 @@ public class StaffAccountTests
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<IReadOnlyList<Staff>> ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(staff.Count(s => s.IsActive && s.Role == "Admin"));
     }
