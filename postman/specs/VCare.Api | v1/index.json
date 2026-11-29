@@ -345,6 +345,11 @@
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
                 }
+              },
+              "image/heic": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
               }
             }
           }
@@ -1216,6 +1221,11 @@
                 }
               },
               "image/webp": {
+                "schema": {
+                  "$ref": "#/components/schemas/Stream"
+                }
+              },
+              "image/heic": {
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
                 }

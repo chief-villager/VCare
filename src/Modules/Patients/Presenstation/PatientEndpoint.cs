@@ -41,7 +41,7 @@ namespace Patients.Presenstation
                 .Produces<Stream>(StatusCodes.Status200OK, contentType: "application/octet-stream");
             // Every screen that records against a resident shows their photo.
             patient.MapGet("/{patientId:Guid}/profile-image",GetPatientProfileImage).RequireAuthorization("Admin_Or_Carer")
-                .Produces<Stream>(StatusCodes.Status200OK, contentType: "image/jpeg", additionalContentTypes: ["image/png", "image/webp"]);
+                .Produces<Stream>(StatusCodes.Status200OK, contentType: "image/jpeg", additionalContentTypes: ["image/png", "image/webp", "image/heic"]);
             patient.MapGet("/{patientId:Guid}/documents",ListPatientDocuments).RequireAuthorization("Admin_Or_Carer")
                 .Produces<IReadOnlyList<DocumentListItem>>(StatusCodes.Status200OK);
 

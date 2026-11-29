@@ -83,6 +83,20 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Contains(names, v => v!.GetValue<string>() == "Current");
     }
 
+    // The modules can't see UploadPolicy, so the routes list the photo types by hand;
+    // this keeps that list from drifting from what an upload may store.
+    [Theory]
+    [InlineData("/api/patient/{patientId}/profile-image")]
+    [InlineData("/api/staff/{staffId}/profile-image")]
+    public async Task Profile_image_routes_declare_every_type_an_upload_may_store(string route)
+    {
+        var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+        var declared = served["paths"]![route]!["get"]!["responses"]!["200"]!["content"]!.AsObject()
+            .Select(c => c.Key).Order().ToList();
+        var allowed = VCare.Api.Services.UploadPolicy.ProfileImages.Values.Distinct().Order().ToList();
+        Assert.Equal(allowed, declared);
+    }
+
     // Follows a local $ref (and a single-entry allOf wrapper) into components.schemas.
     private static JsonNode Resolve(JsonNode node, JsonObject schemas)
     {

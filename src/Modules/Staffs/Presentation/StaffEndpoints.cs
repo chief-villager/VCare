@@ -38,7 +38,7 @@ namespace Staffs.Presentation
                 .Produces<Stream>(StatusCodes.Status200OK, contentType: "application/octet-stream");
             // Carers see colleagues' photos on the MAR chart and the witness picker; the HR documents stay admin-only.
             staff.MapGet("/{staffId:Guid}/profile-image",GetStaffProfileImage).RequireAuthorization("Admin_Or_Carer")
-                .Produces<Stream>(StatusCodes.Status200OK, contentType: "image/jpeg", additionalContentTypes: ["image/png", "image/webp"]);
+                .Produces<Stream>(StatusCodes.Status200OK, contentType: "image/jpeg", additionalContentTypes: ["image/png", "image/webp", "image/heic"]);
             staff.MapGet("/{staffId:Guid}/documents",ListStaffDocuments).RequireAuthorization("Admin_Role")
                 .Produces<IReadOnlyList<DocumentListItem>>(StatusCodes.Status200OK);
             // For someone who leaves or is suspended. Their records keep their name.
