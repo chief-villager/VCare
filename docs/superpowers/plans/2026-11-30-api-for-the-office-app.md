@@ -917,6 +917,92 @@ git commit -m "Serve photos, show who is away, and list documents" -m "Co-Author
 
 ---
 
+### Task 9: Every route says what it returns
+
+This task was added during the build. The task 3 review found that none of the API's 64 operations
+declares a response body in the OpenAPI document. Every handler returns `Task<IResult>`, so the
+document can't infer what comes back. The typed client the apps generate from the document (spec
+5.4) would type every request and no response.
+
+**Files:**
+- Modify: `tests/VCare.Api.Tests/OpenApiContractTests.cs` (a second test)
+- Modify: every endpoint file that maps routes:
+  - `src/VCare.Api/Endpoints/*.cs`
+  - `src/Modules/*/Presentation/*.cs`
+  - `src/Modules/Patients/Presenstation/*.cs`
+  - `src/Modules/Audit/AuditModule.cs`
+- Modify: `postman/specs/VCare.Api | v1/index.json` (regenerated)
+
+**Interfaces:**
+- Consumes: the served document from Task 1's `OpenApiContractTests`.
+- Produces: every `200` or `201` response in the document has `content`. JSON bodies have
+  `content["application/json"].schema`. File downloads declare their media type. The only
+  exceptions are operations that return a success with no body, and they're named in the test's
+  allowlist with the reason.
+
+- [ ] **Step 1: Write the failing test**
+
+```csharp
+[Fact]
+public async Task Every_route_that_returns_a_body_says_what_it_returns()
+{
+    var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+    var silent = new List<string>();
+    foreach (var (path, item) in served["paths"]!.AsObject())
+    foreach (var (method, operation) in item!.AsObject())
+    foreach (var (status, response) in operation!["responses"]!.AsObject())
+    {
+        if (status is not ("200" or "201")) continue;
+        var name = $"{method.ToUpperInvariant()} {path} {status}";
+        if (NoBody.ContainsKey(name)) continue;
+        if (response!["content"] is not JsonObject content || content.Count == 0) silent.Add(name);
+        else if (content["application/json"] is JsonObject json && json["schema"] is null) silent.Add(name);
+    }
+    Assert.True(silent.Count == 0, "These say nothing about what they return:\n" + string.Join("\n", silent));
+}
+```
+
+- `NoBody` is a `Dictionary<string, string>` mapping each operation that returns a success with no
+  body to the reason. It starts with `PUT /api/carehome/me 200` ("returns Ok() with no body") and
+  any others the red run shows that genuinely return no body.
+- `DevelopmentClient()` is the Development-environment client the first test already builds.
+  Extract it, don't copy it.
+
+- [ ] **Step 2: Run it and watch it fail**
+
+Run `dotnet test tests/VCare.Api.Tests --filter OpenApiContractTests`.
+Expected: FAIL, listing about 60 operations.
+
+- [ ] **Step 3: Declare each route's response**
+
+Add `.Produces<T>(StatusCodes.Status200OK)`, or `Status201Created` for creates, to each `Map…`
+call, where `T` is the type the handler passes to `TypedResults.Ok` or `TypedResults.Created`. That
+might be, for example, `IReadOnlyList<StaffListItem>` or `IEnumerable<DueSlot>`.
+
+- File downloads take `.Produces(StatusCodes.Status200OK, contentType: "application/octet-stream")`.
+- Profile images take `"image/*"`.
+- An upload that returns `new { Key = … }` gets a named record, `public sealed record UploadedFileResponse(string Key)`,
+  in `src/VCare.SharedKernel/Domain/UploadedFileResponse.cs`, so the schema has a name. Use it in
+  place of the anonymous object.
+
+Handlers keep returning `Task<IResult>`. Converting them all to typed-result unions is a bigger
+rewrite than this task needs.
+
+- [ ] **Step 4: Run it and watch it pass, then regenerate the contract and run `dotnet test`**
+
+Run `VCARE_UPDATE_OPENAPI=1 dotnet test tests/VCare.Api.Tests --filter OpenApiContractTests`, then
+`dotnet test`. Expected: every test passes. `git diff --stat -- postman/specs` shows the document
+has grown its `components.schemas`.
+
+- [ ] **Step 5: Commit**
+
+```bash
+git add -A src tests "postman/specs"
+git commit -m "Say what every route returns so clients get typed responses" -m "Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>"
+```
+
+---
+
 ## After the last task
 
 1. Run `dotnet test` and `scripts/migrations.sh check`. Both must be clean.

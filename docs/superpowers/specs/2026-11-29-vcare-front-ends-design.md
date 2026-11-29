@@ -650,6 +650,7 @@ plan's task *n*.
 | 6 | Safe sign-in for the web | Refresh token in an `HttpOnly` cookie when `X-VCare-Client: web` is sent |
 | 7 | Staff set their own password; email links open the app | Staff are invited without a password and accept at `Hosting:AcceptInvitePageUrl`. Verification links go to `Hosting:VerifyEmailPageUrl` |
 | 8 | Photos, away status and document lists | `hasPhoto` and `away` on the resident list item. `GET /api/patient/{id}/profile-image` and `GET /api/staff/{id}/profile-image` stream the photo. `GET /api/patient/{id}/documents` and `GET /api/staff/{id}/documents` list `DocumentListItem(Key, FileName)` |
+| 9 | Typed responses for the generated client | Every route declares what it returns, so the OpenAPI document has a schema for every response body. This was added during the build, when no route declared one |
 
 ### Phase 3: for the round and the carer app (its own build plan, written when phase 2 starts)
 
