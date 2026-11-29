@@ -273,6 +273,10 @@ token stops working as soon as its holder is deactivated, changes role or resets
 
 Enums are sent by name; requests accept names.
 
+Times: dose, absence, weight and leaving times are the care home's wall-clock time, with no
+offset (`2026-11-30T08:00:00`). Check-in, check-out, audit and care plan version times are UTC and
+end in `Z` (`2026-11-30T08:00:00Z`). `?before=` on the audit trail takes any ISO 8601 instant.
+
 The full request and response shapes are in the Postman collection and the OpenAPI spec under
 [`postman/`](postman/).
 
