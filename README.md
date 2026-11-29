@@ -273,6 +273,10 @@ token stops working as soon as its holder is deactivated, changes role or resets
 The full request and response shapes are in the Postman collection and the OpenAPI spec under
 [`postman/`](postman/).
 
+The OpenAPI spec is the contract, and a test fails when the API's document drifts from it. After
+changing a route or a request or response shape, regenerate it with
+`VCARE_UPDATE_OPENAPI=1 dotnet test tests/VCare.Api.Tests --filter OpenApiContractTests`.
+
 ## Adding a new module
 
 1. `dotnet new classlib -n VCare.Modules.<Plural> -o src/Modules/<Plural>` and recreate the tier
