@@ -68,7 +68,10 @@ export function createApiClient({
       if (token === null) return undefined;
 
       request.copy.headers.set("Authorization", bearer(token));
-      return options.fetch(request.copy);
+      // Called on its own: a browser's fetch throws "Illegal invocation" when called as a
+      // method of `options`.
+      const { fetch } = options;
+      return fetch(request.copy);
     },
 
     onError({ id }) {

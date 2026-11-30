@@ -125,6 +125,28 @@ it("refreshes once on a 401, retries with the new token, and returns the retried
   expect(session.getAccessToken()).toBe("t2");
 });
 
+it("calls fetch the way a browser allows: never as a method of another object", async () => {
+  // A browser's fetch throws when its receiver isn't the window; Node's and MSW's don't check.
+  // Stubbed before the client exists, because openapi-fetch keeps the fetch it finds then.
+  const mocked = globalThis.fetch;
+  const calls: string[] = [];
+  vi.stubGlobal("fetch", function (this: unknown, input: RequestInfo | URL, init?: RequestInit) {
+    if (this !== undefined && this !== globalThis) {
+      throw new TypeError("Failed to execute 'fetch' on 'Window': Illegal invocation");
+    }
+    const request = new Request(input, init);
+    calls.push(`${request.method} ${new URL(request.url).pathname}`);
+    return mocked(request);
+  });
+  session.setAccessToken("t1");
+  acceptsOnly("t2", "/api/me", me);
+  refreshGives("t2");
+
+  const { data } = await client().GET("/api/me");
+  expect(data?.firstName).toBe("Ada");
+  expect(calls).toEqual(["GET /api/me", "POST /api/auth/refresh", "GET /api/me"]);
+});
+
 it("sends the original body again when it retries", async () => {
   session.setAccessToken("t1");
   const bodies: unknown[] = [];
