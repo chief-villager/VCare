@@ -203,6 +203,18 @@ at the same address as the API. `/api/*`, `/health/*`, `/openapi/*` and `/scalar
 a GET for any other path gets the app. With no `wwwroot` (local API development) the API serves no
 app.
 
+Point the emailed links at the app's own pages, on the address people open VCare at:
+
+| Setting | Value |
+|---|---|
+| `Hosting__VerifyEmailPageUrl` | `https://<your host>/verify-email` |
+| `Hosting__AcceptInvitePageUrl` | `https://<your host>/accept-invite` |
+| `Hosting__ResetPasswordPageUrl` | `https://<your host>/reset-password` |
+
+Without the first, verification links open the API's raw reply instead of the app. Without the
+second, inviting staff fails with `Staffs.InvitationsNotConfigured`. The API won't start without
+the third, so don't leave it pointing at another front end.
+
 ### Front ends
 
 The front ends live in [`clients/`](clients/), a pnpm workspace: `@vcare/web` (the office app, Vite
