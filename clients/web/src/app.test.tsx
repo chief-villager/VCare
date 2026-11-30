@@ -243,6 +243,21 @@ it("keeps the person signed in when they choose to stay", async () => {
   expect(screen.getByText("Rosewood House")).toBeVisible();
 });
 
+it("puts focus back where it was when the person chooses to stay", async () => {
+  vi.useFakeTimers({ shouldAdvanceTime: true });
+  renderApp("/");
+  const userMenu = await screen.findByRole("button", { name: /Ada/ });
+  act(() => userMenu.focus());
+  await wait(29 * 60_000);
+  const stay = screen.getByRole("button", { name: "Stay signed in" });
+  expect(stay).toHaveFocus();
+
+  fireEvent.click(stay);
+  await wait(0);
+  expect(screen.queryByText(idleWarning)).not.toBeInTheDocument();
+  expect(userMenu).toHaveFocus();
+});
+
 it("counts a click or a key press as activity", async () => {
   vi.useFakeTimers({ shouldAdvanceTime: true });
   const user = userEvent.setup({ advanceTimers: vi.advanceTimersByTime });
