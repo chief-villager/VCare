@@ -1,5 +1,6 @@
 import { browserLock, createApiClient, createSessionStore, type LockFn, type SessionStore } from "@vcare/api";
 import { createContext, createElement, useContext, type ReactNode } from "react";
+import { createTabs, type Tabs } from "./tabs";
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
@@ -11,14 +12,17 @@ export interface Api {
   baseUrl: string;
   /** Keeps tabs from refreshing the session at the same moment. */
   lock: LockFn;
+  /** The other tabs of the app in this browser, which share the session. */
+  tabs: Tabs;
 }
 
 export function createApi({
   baseUrl = "",
   lock = browserLock,
-}: { baseUrl?: string; lock?: LockFn } = {}): Api {
+  tabs = createTabs(),
+}: { baseUrl?: string; lock?: LockFn; tabs?: Tabs } = {}): Api {
   const session = createSessionStore();
-  return { client: createApiClient({ baseUrl, session, lock }), session, baseUrl, lock };
+  return { client: createApiClient({ baseUrl, session, lock }), session, baseUrl, lock, tabs };
 }
 
 const ApiContext = createContext<Api | null>(null);

@@ -1,12 +1,9 @@
-import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { act, render, screen } from "@testing-library/react";
-import type { ApiProblem } from "@vcare/api";
+import { screen } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
-import { useEffect } from "react";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
+import { renderSession } from "../test/render";
 import { server } from "../test/setup";
-import { ApiProvider, createApi } from "./api";
-import { SessionProvider, useSession, type Me, type Session, type SessionStatus } from "./session";
+import type { Me } from "./session";
 
 const ada: Me = {
   staffId: "0b9c7a52-1f3e-4d8a-9c61-2a4b6d8e0f13",
@@ -42,36 +39,10 @@ beforeEach(() => {
   );
 });
 
-// Renders the session alone, and keeps every status it passes through.
 async function signedOutSession() {
-  const api = createApi({ baseUrl: "http://localhost" });
-  const seen: { statuses: SessionStatus[]; session: Session | null } = { statuses: [], session: null };
-  function Probe() {
-    const session = useSession();
-    useEffect(() => {
-      seen.statuses.push(session.status);
-      seen.session = session;
-    });
-    return <p>{session.me === null ? session.status : `${session.status} as ${session.me.firstName}`}</p>;
-  }
-  render(
-    <ApiProvider api={api}>
-      <QueryClientProvider client={new QueryClient()}>
-        <SessionProvider>
-          <Probe />
-        </SessionProvider>
-      </QueryClientProvider>
-    </ApiProvider>,
-  );
-  await screen.findByText("signedOut");
-  const signIn = async (userName: string, password: string) => {
-    let problem: ApiProblem | null = null;
-    await act(async () => {
-      problem = await seen.session!.signIn(userName, password);
-    });
-    return problem;
-  };
-  return { api, seen, signIn };
+  const tab = await renderSession();
+  expect(screen.getByText("signedOut")).toBeVisible();
+  return tab;
 }
 
 it("signs in, and knows who it is before it says so", async () => {
@@ -107,4 +78,34 @@ it("gives a problem, rather than throwing, when VCare can't be reached", async (
   const { signIn } = await signedOutSession();
   await expect(signIn("ada", "Passw0rd!")).resolves.toMatchObject({ status: 0, code: null });
   expect(screen.getByText("signedOut")).toBeVisible();
+});
+
+it("waits for a sign-out still on its way before it signs in, so the old logout can't end the new session", async () => {
+  const events: string[] = [];
+  let answerLogout!: () => void;
+  const logoutAnswered = new Promise<void>((resolve) => (answerLogout = resolve));
+  server.use(
+    http.post("*/api/auth/logout", async () => {
+      events.push("logout received");
+      await logoutAnswered;
+      events.push("logout answered");
+      return new HttpResponse(null, { status: 204 });
+    }),
+    http.post("*/api/auth/login", () => {
+      events.push("login received");
+      return HttpResponse.json({ accessToken: "t2", refreshToken: null });
+    }),
+  );
+  const { session, signOut, signIn } = await signedOutSession();
+
+  const signingOut = signOut();
+  const signingIn = signIn("ada", "Passw0rd!");
+  await vi.waitFor(() => expect(events).toContain("logout received"));
+  await new Promise((resolve) => setTimeout(resolve, 50)); // time enough to post the login, if it didn't wait
+  expect(events).toEqual(["logout received"]);
+
+  answerLogout();
+  await Promise.all([signingOut, signingIn]);
+  expect(events).toEqual(["logout received", "logout answered", "login received"]);
+  expect(session().status).toBe("signedIn");
 });

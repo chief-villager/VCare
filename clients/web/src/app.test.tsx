@@ -241,6 +241,21 @@ it("signs out from the user menu", async () => {
   expect(queryClient.getQueryData(["me"])).toBeUndefined(); // nothing of the last person's is kept
 });
 
+it("sends the person to sign in when /api/me refuses them, rather than saying VCare can't be reached", async () => {
+  server.use(
+    http.get("*/api/me", () => HttpResponse.json({ status: 403, code: "Auth.Forbidden" }, { status: 403 })),
+  );
+  renderApp("/");
+  expect(await signInHeading()).toBeVisible();
+  expect(screen.queryByText("We can't reach VCare right now.")).not.toBeInTheDocument();
+});
+
+it("says VCare can't be reached when /api/me gets no answer at all", async () => {
+  server.use(http.get("*/api/me", () => HttpResponse.error()));
+  renderApp("/");
+  expect(await screen.findByRole("heading", { name: "We can't reach VCare right now." })).toBeVisible();
+});
+
 it("says so when it can't reach VCare, and tries again when asked", async () => {
   refreshAnswers(outage);
   renderApp("/");

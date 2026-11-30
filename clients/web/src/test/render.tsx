@@ -1,27 +1,102 @@
-import { QueryClient } from "@tanstack/react-query";
+import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { createMemoryHistory } from "@tanstack/react-router";
-import { render } from "@testing-library/react";
+import { act, render, waitFor } from "@testing-library/react";
+import type { ApiProblem } from "@vcare/api";
+import { useEffect } from "react";
+import { afterEach, expect } from "vitest";
 import { App } from "../App";
-import { createApi } from "../lib/api";
+import { ApiProvider, createApi } from "../lib/api";
+import { SessionProvider, useSession, type Session, type SessionStatus } from "../lib/session";
+import { createTabs, type TabMessage, type Tabs } from "../lib/tabs";
 import { createAppRouter } from "../router";
 
 // jsdom's fetch can't take a relative URL, so tests name the origin the handlers answer for.
 const baseUrl = "http://localhost";
 
-function build(path: string) {
-  const api = createApi({ baseUrl });
+interface TabOptions {
+  /** The channel the tabs share. Each render gets one of its own unless two are to hear each other. */
+  channel?: string;
+}
+
+const openTabs: Tabs[] = [];
+afterEach(() => {
+  for (const tabs of openTabs.splice(0)) tabs.close();
+});
+
+/** A name for a channel no other test uses. */
+export const newChannel = () => `vcare-session-test-${crypto.randomUUID()}`;
+
+/** A tab that only talks: it posts and hears messages on `channel`, with no session or pages. */
+export function talkingTab(channel: string) {
+  const tabs = createTabs(channel);
+  openTabs.push(tabs);
+  return tabs;
+}
+
+/** Every message on `channel` from here on, as another tab would hear them. */
+export function hearTabs(channel: string) {
+  const heard: TabMessage[] = [];
+  talkingTab(channel).listen((message) => heard.push(message));
+  return heard;
+}
+
+function newApi({ channel = newChannel() }: TabOptions) {
+  return createApi({ baseUrl, tabs: talkingTab(channel) });
+}
+
+function build(path: string, options: TabOptions) {
+  const api = newApi(options);
   const queryClient = new QueryClient();
   const router = createAppRouter(createMemoryHistory({ initialEntries: [path] }));
   return { api, queryClient, router, ui: <App api={api} queryClient={queryClient} router={router} /> };
 }
 
 /** The whole app at `path`, with a fresh router, query client and session, to render as you like. */
-export function app(path: string) {
-  return build(path).ui;
+export function app(path: string, options: TabOptions = {}) {
+  return build(path, options).ui;
 }
 
 /** Renders the whole app at `path`, with a fresh router, query client and session. */
-export function renderApp(path: string) {
-  const { api, queryClient, router, ui } = build(path);
-  return { ...render(ui), router, queryClient, session: api.session };
+export function renderApp(path: string, options: TabOptions = {}) {
+  const { api, queryClient, router, ui } = build(path, options);
+  return { ...render(ui), router, queryClient, api, session: api.session };
+}
+
+/**
+ * Renders a session with no pages, as another tab, and waits until it knows whether anyone is
+ * signed in. It keeps every status the session passes through.
+ */
+export async function renderSession(options: TabOptions = {}) {
+  const api = newApi(options);
+  const queryClient = new QueryClient();
+  const seen: { statuses: SessionStatus[]; session: Session | null } = { statuses: [], session: null };
+  function Probe() {
+    const session = useSession();
+    useEffect(() => {
+      seen.statuses.push(session.status);
+      seen.session = session;
+    });
+    return <p>{session.me === null ? session.status : `${session.status} as ${session.me.firstName}`}</p>;
+  }
+  const rendered = render(
+    <ApiProvider api={api}>
+      <QueryClientProvider client={queryClient}>
+        <SessionProvider>
+          <Probe />
+        </SessionProvider>
+      </QueryClientProvider>
+    </ApiProvider>,
+  );
+  await waitFor(() => expect(seen.session?.status ?? "loading").not.toBe("loading"));
+  const session = () => seen.session!;
+
+  const signIn = async (userName: string, password: string) => {
+    let problem: ApiProblem | null = null;
+    await act(async () => {
+      problem = await session().signIn(userName, password);
+    });
+    return problem;
+  };
+  const signOut = () => act(() => session().signOut());
+  return { ...rendered, api, queryClient, seen, session, signIn, signOut };
 }

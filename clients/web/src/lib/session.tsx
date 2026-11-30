@@ -1,11 +1,19 @@
-import { queryOptions, useQuery, useQueryClient } from "@tanstack/react-query";
-import { renewSession, toProblem, type ApiProblem, type components, type SessionStore } from "@vcare/api";
+import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
+import {
+  isRefusal,
+  renewSession,
+  toProblem,
+  type ApiProblem,
+  type components,
+  type SessionStore,
+} from "@vcare/api";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
@@ -32,14 +40,23 @@ export const meQueryKey = ["me"] as const;
 
 export const isAdmin = (me: Me) => me.role.toLowerCase() === "admin";
 
-function meQuery(client: ApiClient, session: SessionStore) {
+function meQuery(client: ApiClient, session: SessionStore, queryClient: QueryClient) {
   return queryOptions({
     queryKey: meQueryKey,
     queryFn: async () => {
       const { data, response } = await client.GET("/api/me");
-      if (data !== undefined) return data;
-      // The client has already renewed the session once for this; the API still refuses it.
-      if (response.status === 401) session.setAccessToken(null);
+      if (data !== undefined) {
+        // Someone else's session now (signed in in another tab): forget everything of the last
+        // person's before anything of theirs, or this person's, is shown.
+        const held = queryClient.getQueryData<Me>(meQueryKey);
+        if (held !== undefined && held.staffId !== data.staffId) {
+          queryClient.removeQueries({ predicate: (query) => query.queryKey[0] !== meQueryKey[0] });
+        }
+        return data;
+      }
+      // Refused, even after the client renewed the session for a 401: sign in again. Only an
+      // outage (no answer, a 429 or a 5xx) leaves the session alone.
+      if (isRefusal(response.status)) session.setAccessToken(null);
       throw new Error(`Loading who is signed in failed with status ${response.status}`);
     },
     // It changes rarely, and the page that changes the home refreshes it.
@@ -55,7 +72,7 @@ const SessionContext = createContext<Session | null>(null);
 
 /** Finds out on mount whether anyone is signed in, and keeps track of who. */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const { client, session, baseUrl, lock } = useApi();
+  const { client, session, baseUrl, lock, tabs } = useApi();
   const queryClient = useQueryClient();
   const subscribe = useCallback((onChange: () => void) => session.subscribe(onChange), [session]);
   const token = useSyncExternalStore(subscribe, () => session.getAccessToken());
@@ -80,17 +97,45 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [session, baseUrl, lock, attempt]);
 
-  // Whenever the session ends (signed out, timed out, or ended by the API), forget everything
-  // fetched under it: office computers are shared.
-  useEffect(
-    () =>
-      session.subscribe(() => {
-        if (session.getAccessToken() === null) queryClient.clear();
-      }),
-    [session, queryClient],
-  );
+  // The session belongs to the whole browser, which shares its refresh cookie, so this tab and
+  // the others keep each other up to date.
+  useEffect(() => {
+    let held = session.getAccessToken();
+    let toldByAnotherTab = false;
+    const stopWatching = session.subscribe(() => {
+      const before = held;
+      held = session.getAccessToken();
+      if (held === null && before !== null) {
+        // The session has ended (signed out, timed out, or ended by the API). Forget everything
+        // fetched under it, as office computers are shared, and tell the other tabs.
+        queryClient.clear();
+        if (!toldByAnotherTab) tabs.post({ type: "signed-out" });
+      } else if (held !== null && before !== null && held !== before) {
+        // Renewed. The cookie may now be someone else's, so find out who before going on.
+        void queryClient.invalidateQueries({ queryKey: meQueryKey });
+      }
+    });
+    const stopHearing = tabs.listen((message) => {
+      if (message.type === "signed-out") {
+        // That tab has already told the API, so this one only forgets.
+        toldByAnotherTab = true;
+        session.setAccessToken(null);
+        toldByAnotherTab = false;
+      } else if (message.type === "signed-in") {
+        // A token of this tab's own, for whoever it is now. An outage leaves things as they are.
+        renewSession(session, baseUrl, lock).catch(() => undefined);
+      }
+    });
+    return () => {
+      stopWatching();
+      stopHearing();
+    };
+  }, [session, queryClient, tabs, baseUrl, lock]);
 
-  const me = useQuery({ ...meQuery(client, session), enabled: start === "done" && token !== null });
+  const me = useQuery({
+    ...meQuery(client, session, queryClient),
+    enabled: start === "done" && token !== null,
+  });
 
   let status: SessionStatus;
   if (start === "renewing") status = "loading";
@@ -100,8 +145,12 @@ export function SessionProvider({ children }: { children: ReactNode }) {
   else if (me.isError && !me.isFetching) status = "unavailable";
   else status = "loading";
 
+  // A logout still on its way would clear the cookie that the next sign-in is about to get.
+  const loggingOut = useRef<Promise<void> | null>(null);
+
   const signIn = useCallback(
     async (userName: string, password: string): Promise<ApiProblem | null> => {
+      await loggingOut.current;
       try {
         const login = await client.POST("/api/auth/login", { body: { userName, password } });
         if (login.data === undefined) return toProblem(login.response.status, login.error);
@@ -113,24 +162,27 @@ export function SessionProvider({ children }: { children: ReactNode }) {
         if (who.data === undefined) return toProblem(who.response.status, who.error);
         queryClient.setQueryData(meQueryKey, who.data);
         session.setAccessToken(accessToken);
+        tabs.post({ type: "signed-in" });
         return null;
       } catch {
         // The request never got an answer.
         return toProblem(0, null);
       }
     },
-    [client, session, queryClient],
+    [client, session, queryClient, tabs],
   );
 
   const signOut = useCallback(async () => {
-    const loggingOut = client.POST("/api/auth/logout");
+    // If the API can't be reached, the refresh cookie it would have revoked still expires.
+    const loggedOut = client.POST("/api/auth/logout").then(
+      () => undefined,
+      () => undefined,
+    );
+    loggingOut.current = loggedOut;
     // This tab is signed out now, whatever the API says or however long it takes to say it.
     session.setAccessToken(null);
-    try {
-      await loggingOut;
-    } catch {
-      // The API couldn't be reached. The refresh cookie it would have revoked still expires.
-    }
+    await loggedOut;
+    if (loggingOut.current === loggedOut) loggingOut.current = null;
   }, [client, session]);
 
   const retry = useCallback(() => {
