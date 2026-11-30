@@ -98,6 +98,61 @@ test("the signed-out pages and the shell pass an accessibility check", async ({ 
   await expectNoSeriousViolations(page);
 });
 
+test("a page whose access token is refused renews the session and still shows its data", async ({
+  page,
+  request,
+}) => {
+  const { careHome, admin } = await registerVerifiedHome(request);
+  await page.goto("/sign-in");
+  await signIn(page, admin.userName, admin.password);
+  await expect(page.getByText(careHome.name)).toBeVisible();
+
+  // The next load of the home is refused once, as when the access token has expired. The retry
+  // after the renewal, and everything else, goes through to the API.
+  let refused = 0;
+  await page.route("**/api/carehome/me", async (route) => {
+    if (refused === 0 && route.request().method() === "GET") {
+      refused++;
+      await route.fulfill({
+        status: 401,
+        contentType: "application/problem+json",
+        json: { status: 401, title: "Unauthorized" },
+      });
+    } else {
+      await route.fallback();
+    }
+  });
+  const refreshed = page.waitForResponse(
+    (response) => response.url().endsWith("/api/auth/refresh") && response.request().method() === "POST",
+  );
+  await page.getByRole("link", { name: "Settings" }).click();
+
+  expect((await refreshed).status()).toBe(200);
+  await expect(page.getByLabel("Name", { exact: true })).toHaveValue(careHome.name);
+  expect(refused).toBe(1);
+});
+
+test("signing out sticks: opening VCare again finds nobody signed in", async ({ page, request }) => {
+  const { careHome, admin } = await registerVerifiedHome(request);
+  await page.goto("/sign-in");
+  await signIn(page, admin.userName, admin.password);
+  await expect(page.getByText(careHome.name)).toBeVisible();
+
+  await page.getByRole("button", { name: `${admin.firstName} ${admin.lastName}` }).click();
+  const loggedOut = page.waitForResponse("**/api/auth/logout");
+  await page.getByRole("menuitem", { name: "Sign out" }).click();
+  expect((await loggedOut).status()).toBe(204);
+  await expect(page.getByRole("heading", { name: "Sign in to VCare" })).toBeVisible();
+
+  // The logout cleared the refresh cookie, so the refresh a reload starts with is refused.
+  const refreshed = page.waitForResponse("**/api/auth/refresh");
+  await page.goto("/");
+  expect((await refreshed).status()).toBe(401);
+  await expect(page.getByRole("heading", { name: "Sign in to VCare" })).toBeVisible();
+  await expect(page).toHaveURL(/\/sign-in/);
+  await expect(page.getByText(careHome.name)).toBeHidden();
+});
+
 async function expectNoSeriousViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   expect(results.violations.filter((v) => v.impact === "serious" || v.impact === "critical")).toEqual([]);

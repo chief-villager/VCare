@@ -268,8 +268,10 @@ lock, the audit trail, and tracing of SQL.
 email to [Mailpit](https://mailpit.axllent.org/), serving the built office app, driven by
 Playwright in Chromium. The tests in `clients/web/e2e` register a care home through the app,
 confirm its email from the link that arrives, sign in and find the home's clock and settings;
-invite a carer, who chooses a password and is sent to the carer app; and check the signed-out
-pages and the signed-in shell with axe.
+invite a carer, who chooses a password and is sent to the carer app; check the signed-out pages
+and the signed-in shell with axe; check that a page whose access token is refused renews the
+session and still shows its data; and check that once someone signs out, opening VCare again finds
+nobody signed in.
 
 It needs Docker, the .NET 10 SDK with `dotnet-ef`, Node 22 with the `clients` workspace
 installed, and four free ports. Install Playwright's Chromium once, then run the script from
