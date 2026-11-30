@@ -82,6 +82,10 @@ it.each([
   "https://evil.example/settings",
   "//evil.example/settings",
   "/\\evil.example/settings",
+  // Each starts with a single "/", but the browser's URL parser tidies it into "//evil.example".
+  "/.//evil.example",
+  "/a/..//evil.example",
+  "/./\\evil.example",
   "settings",
 ])("goes to the home page rather than follow a redirect to %s", async (redirect) => {
   const { router } = renderApp(`/sign-in?redirect=${encodeURIComponent(redirect)}`);

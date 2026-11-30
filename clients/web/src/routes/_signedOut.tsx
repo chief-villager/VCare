@@ -16,14 +16,22 @@ export const Route = createFileRoute("/_signedOut")({
  * the home page otherwise. Anything else, such as `https://evil.example/` or `//evil.example`,
  * could send the person to another site that looks like this one.
  */
-function afterSignIn(search: { redirect?: unknown }): string {
-  const { redirect } = search;
-  if (typeof redirect !== "string" || !redirect.startsWith("/") || /^\/[/\\]/.test(redirect)) return "/";
+function afterSignIn({ redirect }: { redirect?: unknown }): string {
+  if (typeof redirect !== "string" || !isAppPath(redirect)) return "/";
+  // The URL parser tidies a path, and "/.//evil.example" comes out as "//evil.example", so what
+  // it gives back has to pass too.
+  const url = new URL(redirect, window.location.origin);
+  const path = url.pathname + url.search + url.hash;
+  return isAppPath(path) ? path : "/";
+}
+
+/** Whether `path` starts with exactly one "/" and stays on this app's origin. */
+function isAppPath(path: string): boolean {
+  if (!path.startsWith("/") || /^\/[/\\]/.test(path)) return false;
   try {
-    const url = new URL(redirect, window.location.origin);
-    return url.origin === window.location.origin ? url.pathname + url.search + url.hash : "/";
+    return new URL(path, window.location.origin).origin === window.location.origin;
   } catch {
-    return "/";
+    return false;
   }
 }
 
