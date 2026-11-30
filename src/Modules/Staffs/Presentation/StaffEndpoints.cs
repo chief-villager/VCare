@@ -100,7 +100,7 @@ namespace Staffs.Presentation
             var response = await staffService.CreateStaffAsync(request,cancellationToken);
             return response.IsFailure 
                 ? response.ToProblem() 
-                : TypedResults.Created($"/api/staff/{response.Value}", response.Value);
+                : TypedResults.Created($"/api/staff/{response.Value.Id}", response.Value);
         }
 
         public static async Task<IResult> ListStaff(IStaffService staffService, CancellationToken cancellationToken)

@@ -127,6 +127,10 @@ public sealed class InvitationTests(SqlServerFixture sql)
         });
         Assert.Equal(HttpStatusCode.Created, created.StatusCode);
         var staffId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+        // Read raw: a header that isn't a URL wouldn't parse as one.
+        var location = created.Headers.NonValidated["Location"].ToString();
+        Assert.Equal($"/api/staff/{staffId}", location);
+        Assert.DoesNotContain("@", location);
         var token = QueryHelpers.ParseQuery(new Uri(sql.Api.Emails.LinkFor(email, "Invitation")).Query)["token"].ToString();
         Assert.NotEmpty(token);
         return new Invited(staffId, email, userName, token);
