@@ -136,11 +136,11 @@ namespace Staffs.Application.Services
             var staff = await staffRepository.GetByIdAsync(staffId, cancellationToken);
             if (staff is null)
             {
-                return Result.Failure<(Stream Content, string ContentType)>(new Error("404", "Staff not found", ErrorKind.NotFound));
+                return Result.Failure<(Stream Content, string ContentType)>(StaffErrors.NotFound);
             }
             if (currentUser.CareHomeId != staff.CareHomeId.Value)
             {
-                return Result.Failure<(Stream Content, string ContentType)>(new Error("403", "You are not authorized to view this staff member's photo", ErrorKind.Forbidden));
+                return Result.Failure<(Stream Content, string ContentType)>(StaffErrors.OtherCareHome);
             }
             if (staff.ProfilePictureUrl is null)
             {
@@ -154,11 +154,11 @@ namespace Staffs.Application.Services
             var staff = await staffRepository.GetByIdAsync(staffId, cancellationToken);
             if (staff is null)
             {
-                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("404", "Staff not found", ErrorKind.NotFound));
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(StaffErrors.NotFound);
             }
             if (currentUser.CareHomeId != staff.CareHomeId.Value)
             {
-                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("403", "You are not authorized to view documents for this staff", ErrorKind.Forbidden));
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(StaffErrors.OtherCareHome);
             }
             return Result.Success(await staffRepository.ListDocumentsAsync(staffId, cancellationToken));
         }

@@ -66,6 +66,7 @@ public class PhotoAndDocumentTests(SqlServerFixture sql)
         var photo = await elm.Admin.GetAsync($"/api/patient/{resident}/profile-image");
 
         Assert.Equal(HttpStatusCode.NotFound, photo.StatusCode);
+        Assert.Equal("Patients.NotFound", (await photo.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 
     [Fact]
@@ -124,7 +125,10 @@ public class PhotoAndDocumentTests(SqlServerFixture sql)
         var elm = await sql.Homes.GetAsync("Elm House");
         var resident = await oak.RegisterResidentAsync("Vera");
 
-        Assert.Equal(HttpStatusCode.NotFound, (await elm.Admin.GetAsync($"/api/patient/{resident}/documents")).StatusCode);
+        var listed = await elm.Admin.GetAsync($"/api/patient/{resident}/documents");
+
+        Assert.Equal(HttpStatusCode.NotFound, listed.StatusCode);
+        Assert.Equal("Patients.NotFound", (await listed.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("code").GetString());
     }
 
     [Fact]

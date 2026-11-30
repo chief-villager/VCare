@@ -83,11 +83,11 @@ internal  class PatientService(
             var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
             if (patient is null)
             {
-                return Result.Failure<(Stream Content, string ContentType)>(new Error("404", "Patient not found", ErrorKind.NotFound));
+                return Result.Failure<(Stream Content, string ContentType)>(PatientErrors.NotFound(patientId.Value));
             }
             if (currentUser.CareHomeId != patient.CareHomeId.Value)
             {
-                return Result.Failure<(Stream Content, string ContentType)>(new Error("403", "You are not authorized to view this patient's photo", ErrorKind.Forbidden));
+                return Result.Failure<(Stream Content, string ContentType)>(PatientErrors.OtherCareHome);
             }
             if (patient.ProfilePictureUrl is null)
             {
@@ -101,11 +101,11 @@ internal  class PatientService(
             var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
             if (patient is null)
             {
-                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("404", "Patient not found", ErrorKind.NotFound));
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(PatientErrors.NotFound(patientId.Value));
             }
             if (currentUser.CareHomeId != patient.CareHomeId.Value)
             {
-                return Result.Failure<IReadOnlyList<DocumentListItem>>(new Error("403", "You are not authorized to view documents for this patient", ErrorKind.Forbidden));
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(PatientErrors.OtherCareHome);
             }
             return Result.Success(await repository.ListDocumentsAsync(patientId.Value, cancellationToken));
         }

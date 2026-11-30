@@ -9,6 +9,10 @@ public static class StaffErrors
     public static readonly Error NotFound =
         Error.NotFound("Staffs.NotFound", "Staff not found.");
 
+    // The query filter already hides other homes' staff; this is the backstop.
+    public static readonly Error OtherCareHome =
+        Error.Forbidden("Staffs.OtherCareHome", "This member of staff belongs to another care home.");
+
     // One message for every way a login can fail. Naming which half was wrong
     // tells a probing client whether the username exists.
     public static readonly Error InvalidLogin =
