@@ -22,18 +22,21 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         // The document is only mapped in Development; the shared factory runs as Testing.
         var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
         var path = Path.Combine(RepoRoot(), "postman", "specs", "VCare.Api | v1", "index.json");
-        var committed = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
 
         // The servers list differs per host; the committed one is Postman's.
         served.Remove("servers");
-        var servers = committed["servers"]?.DeepClone();
-        committed.Remove("servers");
 
         if (Environment.GetEnvironmentVariable("VCARE_UPDATE_OPENAPI") == "1")
         {
+            // Keeps Postman's servers, but writes over a file that no longer parses
+            // (a merge conflict, say) rather than failing on it.
+            var servers = (await TryReadAsync(path))?["servers"]?.DeepClone() ?? DefaultServers();
             await File.WriteAllTextAsync(path, WithServers(served, servers));
             return;
         }
+
+        var committed = JsonNode.Parse(await File.ReadAllTextAsync(path))!.AsObject();
+        committed.Remove("servers");
 
         Assert.True(JsonNode.DeepEquals(committed, served),
             "The API's OpenAPI document has changed. Regenerate it: " +
@@ -132,6 +135,22 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
     // The document is only mapped in Development; the shared factory runs as Testing.
     private HttpClient DevelopmentClient() =>
         factory.WithWebHostBuilder(b => b.UseEnvironment("Development")).CreateClient();
+
+    private static async Task<JsonObject?> TryReadAsync(string path)
+    {
+        if (!File.Exists(path)) return null;
+        try
+        {
+            return JsonNode.Parse(await File.ReadAllTextAsync(path)) as JsonObject;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    // What Postman's export lists.
+    private static JsonNode DefaultServers() => new JsonArray(new JsonObject { ["url"] = "https://localhost:7443/" });
 
     private static string WithServers(JsonObject served, JsonNode? servers)
     {
