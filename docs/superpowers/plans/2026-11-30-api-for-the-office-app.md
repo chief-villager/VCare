@@ -2,7 +2,7 @@
 
 > **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:subagent-driven-development (recommended) or superpowers:executing-plans to implement this plan task-by-task. Steps use checkbox (`- [ ]`) syntax for tracking.
 
-**Goal:** Close the eight API gaps the office app runs into, so phase 2 can build it against a
+**Goal:** Close the nine API gaps the office app runs into, so phase 2 can build it against a
 stable, typed contract.
 
 **Architecture:** Each change is placed the way VCare already works:

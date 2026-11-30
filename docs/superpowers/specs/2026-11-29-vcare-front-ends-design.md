@@ -717,7 +717,7 @@ The sizes are rough, for one developer, and are there to set the order, not a de
 
 | Phase | What | Rough size | Done when |
 |---|---|---|---|
-| 1 | **API for the office app** (8, phase 1) | 1–2 weeks | All eight changes merged, with tests. CI is green, including the contract test |
+| 1 | **API for the office app** (8, phase 1) | 1–2 weeks | All nine changes merged, with tests. CI is green, including the contract test |
 | 2 | **Office app v1** | 4–6 weeks | An admin can register a home, invite staff, admit residents with photos, record allergies, enter every kind of order, keep a care plan, schedule visits, read and print the MAR, and read the audit trail, all without Postman. The Playwright suite covers each of these against the real API |
 | 3 | **API for the round** (8, phase 3). Can run alongside phase 2 | ~2 weeks | The round, outcome-code, visits-by-day and witness changes are merged, with tests. The office app gains Today and the visits board |
 | 4 | **Carer app v1** | 4–6 weeks | A carer can do a full round on an Android device against the seed home, including PRN, a controlled drug with a witness, a late entry and an away resident. They can check in and out of a visit, record a weight and an absence. The Maestro flows cover each one |
