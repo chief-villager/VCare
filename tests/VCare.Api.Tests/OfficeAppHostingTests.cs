@@ -39,6 +39,11 @@ public sealed class OfficeAppHostingTests(OfficeAppFactory factory) : IClassFixt
     }
 
     [Theory]
+    [InlineData("/api")]
+    [InlineData("/health")]
+    [InlineData("/openapi")]
+    [InlineData("/scalar")]
+    [InlineData("/api/")]
     [InlineData("/api/whatever")]
     [InlineData("/health/whatever")]
     [InlineData("/openapi/whatever")]

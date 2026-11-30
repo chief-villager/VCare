@@ -72,7 +72,7 @@ public static class OfficeApp
             .AllowAnonymous()
             .ExcludeFromDescription();
 
-        app.MapFallbackToFile("{**path:regex(^(?!(" + ApiAreas + ")/).*$)}",
+        app.MapFallbackToFile("{**path:regex(^(?!(" + ApiAreas + ")(/|$)).*$)}",
                 IndexFile, new StaticFileOptions { OnPrepareResponse = SetCacheControl })
             .AllowAnonymous()
             .ExcludeFromDescription();

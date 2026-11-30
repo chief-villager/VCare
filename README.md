@@ -234,6 +234,7 @@ on `http://localhost`, so use Chrome or Firefox for local development.
 After the API's contract changes, regenerate the types from `postman/specs` and commit the result:
 
 ```bash
+cd clients
 corepack pnpm --filter @vcare/api generate
 ```
 
