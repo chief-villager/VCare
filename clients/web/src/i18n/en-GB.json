@@ -88,7 +88,14 @@
     "mismatch": "The two passwords don't match."
   },
   "settings": {
-    "heading": "Care home settings"
+    "heading": "Care home settings",
+    "loading": "Loading the care home's settings…",
+    "save": "Save changes",
+    "saved": "Settings saved.",
+    "clockTitle": "Change the home's clock to {{zone}}?",
+    "clockBody": "From now on, which doses are due, which are missed, and when absences start will follow this clock.",
+    "clockChange": "Change the clock",
+    "clockKeep": "Keep {{zone}}"
   },
   "problems": {
     "generic": "Something went wrong. Try again.",
