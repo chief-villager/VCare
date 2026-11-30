@@ -1,0 +1,76 @@
+@import "tailwindcss";
+@import "@vcare/tokens/tokens.css";
+@import "@vcare/tokens/fonts.css";
+
+/*
+ * The design's tokens as Tailwind's colours and fonts, with the office app's type scale.
+ * Tailwind's own palette is cleared, so a screen can only use the design's colours, and
+ * `inline` makes each utility read the token itself, so the light and dark values swap in.
+ */
+@theme inline {
+  --color-*: initial;
+  --color-bg: var(--vc-bg);
+  --color-surface: var(--vc-surface);
+  --color-sunk: var(--vc-sunk);
+  --color-text: var(--vc-text);
+  --color-text-muted: var(--vc-text-muted);
+  --color-border: var(--vc-border);
+  --color-control-border: var(--vc-control-border);
+  --color-accent: var(--vc-accent);
+  --color-accent-soft: var(--vc-accent-soft);
+  --color-on-accent: var(--vc-on-accent);
+  --color-given: var(--vc-given);
+  --color-given-bg: var(--vc-given-bg);
+  --color-due: var(--vc-due);
+  --color-due-bg: var(--vc-due-bg);
+  --color-missed: var(--vc-missed);
+  --color-missed-bg: var(--vc-missed-bg);
+  --color-away: var(--vc-away);
+  --color-away-bg: var(--vc-away-bg);
+  --color-inactive: var(--vc-inactive);
+  --color-inactive-bg: var(--vc-inactive-bg);
+  --color-banner-bg: var(--vc-banner-bg);
+  --color-banner-fg: var(--vc-banner-fg);
+
+  --font-sans: var(--vc-font-text);
+  --font-mono: var(--vc-font-mono);
+
+  /* 14 / 16 / 20 / 24 / 32 px, in rem so they follow the reader's text size. */
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.45;
+  --text-base: 1rem;
+  --text-base--line-height: 1.5;
+  --text-lg: 1.25rem;
+  --text-lg--line-height: 1.4;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.3;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 1.25;
+
+  /* 900px at the default text size: below it, the sidebar folds into the Menu button. */
+  --breakpoint-wide: 56.25rem;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-bg);
+    color: var(--color-text);
+    font-family: var(--font-sans);
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
