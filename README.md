@@ -55,8 +55,8 @@ when, and for a change, each value before and after.
 
 ## Status
 
-VCare is in active development and has no front end yet. It is exercised through the Postman
-collection in [`postman/`](postman/).
+VCare is in active development. The office web app is being built (see [Front ends](#front-ends));
+the API is also exercised through the Postman collection in [`postman/`](postman/).
 
 ## How it is built
 
@@ -196,6 +196,46 @@ docker run -p 8080:8080 -e ConnectionStrings__Default="..." -e Jwt__Key="..." ..
 The container serves plain HTTP on port 8080; put TLS in front of it. Settings come from
 environment variables (`Section__Key`). Behind a proxy or load balancer, configure forwarded
 headers, so the sign-in rate limits see each client's address rather than the proxy's.
+
+The image also builds the office web app (`clients/web`) and the API serves it from `wwwroot`,
+at the same address as the API. `/api/*`, `/health/*`, `/openapi/*` and `/scalar/*` stay the API;
+any other path gets the app. With no `wwwroot` (local API development) the API serves no app.
+
+### Front ends
+
+The front ends live in [`clients/`](clients/), a pnpm workspace: `@vcare/web` (the office app, Vite
+and React), `@vcare/api` (the generated API types), `@vcare/domain` and `@vcare/tokens`.
+
+**Prerequisites:** Node 22 (`.nvmrc` holds `22`; with nvm, `nvm use`) and corepack, which ships
+with Node and runs the pnpm version pinned in `clients/package.json`. Use `corepack pnpm`, not a
+globally installed pnpm.
+
+```bash
+cd clients
+corepack pnpm install
+corepack pnpm --filter @vcare/web dev
+```
+
+Run the API on `https://localhost:7443` first. The dev server is at `http://localhost:5173` and
+proxies `/api` and `/health` to it, so the browser still sees one address.
+
+The emailed links (verify email, accept invitation, reset password) must point at the dev server.
+Set these for the API in development (user secrets or environment variables):
+
+| Setting | Value |
+|---|---|
+| `Hosting:VerifyEmailPageUrl` | `http://localhost:5173/verify-email` |
+| `Hosting:AcceptInvitePageUrl` | `http://localhost:5173/accept-invite` |
+| `Hosting:ResetPasswordPageUrl` | `http://localhost:5173/reset-password` |
+
+The web session keeps its refresh token in a `Secure` cookie. Safari doesn't keep `Secure` cookies
+on `http://localhost`, so use Chrome or Firefox for local development.
+
+After the API's contract changes, regenerate the types from `postman/specs` and commit the result:
+
+```bash
+corepack pnpm --filter @vcare/api generate
+```
 
 ### Tests
 

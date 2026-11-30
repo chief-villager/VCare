@@ -44,7 +44,7 @@ public class EndpointAntiforgeryTests(ApiFactory factory) : IClassFixture<ApiFac
 
 // The API with just enough configuration to start. Nothing here connects to
 // the database, S3 or a mail server.
-public sealed class ApiFactory : WebApplicationFactory<Program>
+public class ApiFactory : WebApplicationFactory<Program>
 {
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {

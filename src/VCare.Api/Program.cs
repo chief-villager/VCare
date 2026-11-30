@@ -4,6 +4,7 @@ using src.Modules.CareHomes.Presentation;
 using Staffs.Domain.Entity;
 using Staffs.Presentation;
 using Staffs.Infrastructure;
+using VCare.Api;
 using VCare.Api.Contract;
 using VCare.Api.Endpoints;
 using VCare.Api.Services;
@@ -149,6 +150,14 @@ app.Use(async (context, next) =>
     await next();
 });
 
+// The office web app: public files, answered before authentication.
+app.UseOfficeApp();
+
+// Routing starts here, after the static files. Left implicit it would run first,
+// and the static file middleware skips any request that already has an endpoint,
+// so the app's fallback would answer every built file with index.html.
+app.UseRouting();
+
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -181,5 +190,8 @@ if (app.Environment.IsDevelopment())
     app.MapOpenApi().AllowAnonymous();
     app.MapScalarApiReference().AllowAnonymous();
 }
+
+// Last: any other path is a page of the office web app.
+app.MapOfficeAppFallback();
 
 app.Run();
