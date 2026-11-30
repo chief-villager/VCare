@@ -17,3 +17,11 @@ export function toProblem(status: number, body: unknown): ApiProblem {
     detail: text(fields.detail),
   };
 }
+
+/**
+ * Whether a failed answer refuses: a 4xx other than 429, such as an expired session or a closed
+ * account. A 429, a 5xx, or no answer at all means the API couldn't say, which is not the same.
+ */
+export function isRefusal(status: number): boolean {
+  return status >= 400 && status < 500 && status !== 429;
+}

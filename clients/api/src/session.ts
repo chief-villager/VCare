@@ -1,4 +1,5 @@
 import type { LockFn } from "./lock";
+import { isRefusal } from "./problem";
 import type { components } from "./schema";
 
 /** Holds the access token in memory only: never in storage, and never in a cookie a script can read. */
@@ -40,8 +41,8 @@ let refreshing: Promise<string | null> | null = null;
 
 /**
  * Swaps the `vcare_refresh` cookie for a new access token. Gives null when the API refuses it
- * (401: no cookie, or one that has expired or been revoked), so the person must sign in again.
- * Any other failure throws: the session may still be good.
+ * (a 4xx other than 429: no cookie, or one that has expired or been revoked), so the person must
+ * sign in again. No answer, a 429 or a 5xx throws: the session may still be good.
  */
 export function refreshAccessToken(baseUrl: string, lock: LockFn): Promise<string | null> {
   refreshing ??= lock(REFRESH_LOCK, () => postRefresh(baseUrl)).finally(() => {
@@ -56,7 +57,7 @@ async function postRefresh(baseUrl: string): Promise<string | null> {
     headers: { [WEB_CLIENT_HEADER.name]: WEB_CLIENT_HEADER.value },
     credentials: "same-origin",
   });
-  if (response.status === 401) return null;
+  if (isRefusal(response.status)) return null;
   if (!response.ok) throw new Error(`Refreshing the session failed with status ${response.status}`);
   const body = (await response.json()) as components["schemas"]["LoginResponse"];
   return body.accessToken;
