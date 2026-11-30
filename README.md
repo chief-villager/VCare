@@ -282,6 +282,10 @@ Refresh with no token returns 401 with code `Auth.NoRefreshToken`.
 
 Enums are sent by name; requests accept names.
 
+Errors are problem details (`application/problem+json`) with a `code` that names the reason as
+`Module.Reason`, such as `Medications.ResidentLeftHome`. The contract describes them once, as the
+`ProblemDetails` schema every operation's `default` response points to.
+
 Times: dose, absence, weight and leaving times are the care home's wall-clock time, with no
 offset (`2026-11-30T08:00:00`). Check-in, check-out, audit and care plan version times are UTC and
 end in `Z` (`2026-11-30T08:00:00Z`). `?before=` on the audit trail takes any ISO 8601 instant.

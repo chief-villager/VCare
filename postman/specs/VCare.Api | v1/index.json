@@ -59,6 +59,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -88,6 +98,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -105,6 +125,16 @@
                   "items": {
                     "$ref": "#/components/schemas/PatientListItem"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -135,6 +165,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/PatientResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -169,6 +209,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -225,6 +275,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -258,6 +318,16 @@
               "application/octet-stream": {
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -309,6 +379,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -352,6 +432,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -385,6 +475,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -412,6 +512,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AllergiesResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -453,6 +563,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -476,6 +596,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -518,6 +648,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -548,6 +688,16 @@
                   "items": {
                     "$ref": "#/components/schemas/AbsenceResponse"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -589,6 +739,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -622,6 +782,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -655,6 +825,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -685,6 +865,16 @@
                   "items": {
                     "$ref": "#/components/schemas/WeightResponse"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -726,6 +916,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -759,6 +959,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -792,6 +1002,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -825,6 +1045,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -855,6 +1085,16 @@
                   "items": {
                     "$ref": "#/components/schemas/AttorneyResponse"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -893,6 +1133,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/AttorneyRecordedResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -938,6 +1188,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -967,6 +1227,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -984,6 +1254,16 @@
                   "items": {
                     "$ref": "#/components/schemas/StaffListItem"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1014,6 +1294,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/StaffResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1048,6 +1338,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1104,6 +1404,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -1137,6 +1447,16 @@
               "application/octet-stream": {
                 "schema": {
                   "$ref": "#/components/schemas/Stream"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1188,6 +1508,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       },
@@ -1231,6 +1561,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1261,6 +1601,16 @@
                   "items": {
                     "$ref": "#/components/schemas/DocumentListItem"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1297,6 +1647,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1320,6 +1680,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1346,6 +1716,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/LoginResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1384,6 +1764,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1412,6 +1802,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1449,6 +1849,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1471,6 +1881,16 @@
         "responses": {
           "202": {
             "description": "Accepted"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1493,6 +1913,16 @@
         "responses": {
           "202": {
             "description": "Accepted"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1515,6 +1945,16 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1537,6 +1977,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1567,6 +2017,16 @@
                   "items": {
                     "$ref": "#/components/schemas/VisitResponse"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1612,6 +2072,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1648,6 +2118,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/VisitResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1693,6 +2173,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1725,6 +2215,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1767,6 +2267,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1809,6 +2319,16 @@
         "responses": {
           "204": {
             "description": "No Content"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1846,6 +2366,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CreateMedicationOrderResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -1891,6 +2421,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1933,6 +2473,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -1969,6 +2519,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MedicationOrderResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2014,6 +2574,16 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2072,6 +2642,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2118,6 +2698,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MedicationAdministrationResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2177,6 +2767,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2193,6 +2793,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CareHomeResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2216,6 +2826,16 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2243,6 +2863,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/CarePlanResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2277,6 +2907,16 @@
         "responses": {
           "201": {
             "description": "Created"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2319,6 +2959,16 @@
         "responses": {
           "200": {
             "description": "OK"
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2349,6 +2999,16 @@
                   "items": {
                     "$ref": "#/components/schemas/CarePlanVersionSummary"
                   }
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -2392,6 +3052,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2421,6 +3091,16 @@
                 }
               }
             }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
           }
         }
       }
@@ -2437,6 +3117,16 @@
               "application/json": {
                 "schema": {
                   "$ref": "#/components/schemas/MeResponse"
+                }
+              }
+            }
+          },
+          "default": {
+            "description": "Problem details; code says why",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
                 }
               }
             }
@@ -4075,6 +4765,31 @@
           },
           "isCompleted": {
             "type": "boolean"
+          }
+        }
+      },
+      "ProblemDetails": {
+        "type": "object",
+        "properties": {
+          "type": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "status": {
+            "type": "integer",
+            "format": "int32"
+          },
+          "detail": {
+            "type": "string"
+          },
+          "instance": {
+            "type": "string"
+          },
+          "code": {
+            "type": "string",
+            "description": "Why it failed, as Module.Reason (for example Medications.ResidentLeftHome). Missing from errors the API didn't anticipate, such as a 500 or a request it couldn't read."
           }
         }
       },

@@ -4,6 +4,7 @@ using src.Modules.CareHomes.Presentation;
 using Staffs.Domain.Entity;
 using Staffs.Presentation;
 using Staffs.Infrastructure;
+using VCare.Api.Contract;
 using VCare.Api.Endpoints;
 using VCare.Api.Services;
 using Medications;
@@ -69,8 +70,9 @@ builder.Services.AddOpenTelemetry()
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
-// Built-in OpenAPI document generation (ASP.NET Core 10).
-builder.Services.AddOpenApi();
+// Built-in OpenAPI document generation (ASP.NET Core 10). Every operation also
+// declares its errors as problem details, so the generated client types them.
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<ProblemDetailsResponses>());
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddOptions<JwtSettings>().Bind(jwt).
             ValidateOnStart().ValidateDataAnnotations();

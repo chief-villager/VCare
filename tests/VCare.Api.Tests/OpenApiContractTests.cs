@@ -83,6 +83,27 @@ public class OpenApiContractTests(ApiFactory factory) : IClassFixture<ApiFactory
         Assert.Contains(names, v => v!.GetValue<string>() == "Current");
     }
 
+    // Every error leaves as problem details carrying a Module.Reason code (ToProblem).
+    // Declaring that once per operation lets the generated client type `error`.
+    [Fact]
+    public async Task Every_operation_says_its_errors_are_problem_details_with_a_code()
+    {
+        var served = JsonNode.Parse(await DevelopmentClient().GetStringAsync("/openapi/v1.json"))!.AsObject();
+        var schemas = served["components"]!["schemas"]!.AsObject();
+        var undeclared = new List<string>();
+        foreach (var (path, item) in served["paths"]!.AsObject())
+        foreach (var (method, operation) in item!.AsObject())
+        {
+            var schema = operation!["responses"]?["default"]?["content"]?["application/problem+json"]?["schema"];
+            if (schema?["$ref"]?.GetValue<string>() != "#/components/schemas/ProblemDetails")
+                undeclared.Add($"{method.ToUpperInvariant()} {path}");
+        }
+        Assert.True(undeclared.Count == 0, "These don't declare their errors:\n" + string.Join("\n", undeclared));
+
+        var problem = Assert.IsType<JsonObject>(schemas["ProblemDetails"]);
+        Assert.Equal("string", problem["properties"]?["code"]?["type"]?.GetValue<string>());
+    }
+
     // The modules can't see UploadPolicy, so the routes list the photo types by hand;
     // this keeps that list from drifting from what an upload may store.
     [Theory]
