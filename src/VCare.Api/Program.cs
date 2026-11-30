@@ -77,8 +77,16 @@ var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddOptions<JwtSettings>().Bind(jwt).
             ValidateOnStart().ValidateDataAnnotations();
 var hosting = builder.Configuration.GetSection("Hosting");
-builder.Services.AddOptions<Hosting>().Bind(hosting).
-            ValidateOnStart().ValidateDataAnnotations();
+builder.Services.AddOptions<Hosting>().Bind(hosting)
+            // The page URLs are optional, and a setting written with no value
+            // (Hosting__AcceptInvitePageUrl=) means unset, not an invalid URL.
+            // Post-configuration runs before validation.
+            .PostConfigure(h =>
+            {
+                if (string.IsNullOrWhiteSpace(h.VerifyEmailPageUrl)) h.VerifyEmailPageUrl = null;
+                if (string.IsNullOrWhiteSpace(h.AcceptInvitePageUrl)) h.AcceptInvitePageUrl = null;
+            })
+            .ValidateOnStart().ValidateDataAnnotations();
 
 // The caller's identity + care home, resolved from the JWT per request.
 builder.Services.AddHttpContextAccessor();

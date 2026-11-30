@@ -20,15 +20,17 @@ namespace VCare.SharedKernel.Domain
         [Required, Url]
         public string ResetPasswordPageUrl { get; set; } = default!;
 
-        // Optional. The front-end page that confirms an email address. When set,
-        // verification emails link here with ?email=...&token=..., and the page
-        // passes them on to GET /api/auth/verify-email. Without it, the link goes
-        // to that endpoint directly.
+        // Optional, and blank counts as unset (Program.cs). The front-end page
+        // that confirms an email address. When set, verification emails link here
+        // with ?email=...&token=..., and the page passes them on to
+        // GET /api/auth/verify-email. Without it, the link goes to that endpoint
+        // directly.
         [Url]
         public string? VerifyEmailPageUrl { get; set; }
 
-        // Optional. The front-end page where an invited member of staff chooses
-        // their password. Invitation emails link here with ?email=...&token=...;
+        // Optional, and blank counts as unset (Program.cs). The front-end page
+        // where an invited member of staff chooses their password. Invitation
+        // emails link here with ?email=...&token=...;
         // the page posts them, with the password, to POST /api/auth/accept-invite.
         // Without it, staff can't be invited, only created with a password.
         [Url]

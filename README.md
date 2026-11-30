@@ -162,8 +162,8 @@ keys:
 | `Jwt:Key`, `Jwt:Issuer`, `Jwt:Audience`, `Jwt:DurationInMinutes` | Signing and lifetime of login tokens |
 | `Hosting:BaseUrl` | Public URL of the API, including `https://`. Used in email verification links when `Hosting:VerifyEmailPageUrl` isn't set |
 | `Hosting:ResetPasswordPageUrl` | Front-end page that asks for a new password. Password reset emails link here with `email` and `token` in the query string |
-| `Hosting:VerifyEmailPageUrl` (optional) | Front-end page that confirms an email address. Verification emails link here with `email` and `token` in the query string, and the page passes them to `GET /api/auth/verify-email`. Without it, the link goes to that endpoint directly |
-| `Hosting:AcceptInvitePageUrl` (optional) | Front-end page where an invited member of staff chooses their password. Invitation emails link here with `email` and `token` in the query string, and the page posts them with the password to `POST /api/auth/accept-invite`. Without it, staff can't be invited, only created with a password |
+| `Hosting:VerifyEmailPageUrl` (optional) | Front-end page that confirms an email address. Verification emails link here with `email` and `token` in the query string, and the page passes them to `GET /api/auth/verify-email`. Without it, the link goes to that endpoint directly. A blank value counts as unset |
+| `Hosting:AcceptInvitePageUrl` (optional) | Front-end page where an invited member of staff chooses their password. Invitation emails link here with `email` and `token` in the query string, and the page posts them with the password to `POST /api/auth/accept-invite`. Without it, staff can't be invited, only created with a password. A blank value counts as unset |
 | `Smtp:Host`, `Smtp:Port`, `Smtp:User`, `Smtp:Password`, `Smtp:FromAddress`, `Smtp:FromName`, `Smtp:UseSsl` | Outgoing email |
 | `Storage:BaseUrl`, `Storage:BucketName` | S3 storage for documents and images |
 | `Jwt:MaxSessionHours` (optional, default 12) | The longest a sign-in lasts, however often it is refreshed |
