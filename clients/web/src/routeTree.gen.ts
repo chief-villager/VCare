@@ -16,6 +16,7 @@ import { Route as AppIndexRouteImport } from "./routes/_app/index";
 import { Route as AppSettingsRouteImport } from "./routes/_app/settings";
 import { Route as SignedOutAcceptInviteRouteImport } from "./routes/_signedOut/accept-invite";
 import { Route as SignedOutForgotPasswordRouteImport } from "./routes/_signedOut/forgot-password";
+import { Route as SignedOutRegisterRouteImport } from "./routes/_signedOut/register";
 import { Route as SignedOutResetPasswordRouteImport } from "./routes/_signedOut/reset-password";
 import { Route as SignedOutSignInRouteImport } from "./routes/_signedOut/sign-in";
 import { Route as SignedOutVerifyEmailRouteImport } from "./routes/_signedOut/verify-email";
@@ -53,6 +54,11 @@ const SignedOutForgotPasswordRoute = SignedOutForgotPasswordRouteImport.update({
   path: "/forgot-password",
   getParentRoute: () => SignedOutRoute,
 } as any);
+const SignedOutRegisterRoute = SignedOutRegisterRouteImport.update({
+  id: "/register",
+  path: "/register",
+  getParentRoute: () => SignedOutRoute,
+} as any);
 const SignedOutResetPasswordRoute = SignedOutResetPasswordRouteImport.update({
   id: "/reset-password",
   path: "/reset-password",
@@ -75,6 +81,7 @@ export interface FileRoutesByFullPath {
   "/settings": typeof AppSettingsRoute;
   "/accept-invite": typeof SignedOutAcceptInviteRoute;
   "/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/register": typeof SignedOutRegisterRoute;
   "/reset-password": typeof SignedOutResetPasswordRoute;
   "/sign-in": typeof SignedOutSignInRoute;
   "/verify-email": typeof SignedOutVerifyEmailRoute;
@@ -85,6 +92,7 @@ export interface FileRoutesByTo {
   "/settings": typeof AppSettingsRoute;
   "/accept-invite": typeof SignedOutAcceptInviteRoute;
   "/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/register": typeof SignedOutRegisterRoute;
   "/reset-password": typeof SignedOutResetPasswordRoute;
   "/sign-in": typeof SignedOutSignInRoute;
   "/verify-email": typeof SignedOutVerifyEmailRoute;
@@ -97,6 +105,7 @@ export interface FileRoutesById {
   "/_app/settings": typeof AppSettingsRoute;
   "/_signedOut/accept-invite": typeof SignedOutAcceptInviteRoute;
   "/_signedOut/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/_signedOut/register": typeof SignedOutRegisterRoute;
   "/_signedOut/reset-password": typeof SignedOutResetPasswordRoute;
   "/_signedOut/sign-in": typeof SignedOutSignInRoute;
   "/_signedOut/verify-email": typeof SignedOutVerifyEmailRoute;
@@ -110,6 +119,7 @@ export interface FileRouteTypes {
     | "/settings"
     | "/accept-invite"
     | "/forgot-password"
+    | "/register"
     | "/reset-password"
     | "/sign-in"
     | "/verify-email";
@@ -120,6 +130,7 @@ export interface FileRouteTypes {
     | "/settings"
     | "/accept-invite"
     | "/forgot-password"
+    | "/register"
     | "/reset-password"
     | "/sign-in"
     | "/verify-email";
@@ -131,6 +142,7 @@ export interface FileRouteTypes {
     | "/_app/settings"
     | "/_signedOut/accept-invite"
     | "/_signedOut/forgot-password"
+    | "/_signedOut/register"
     | "/_signedOut/reset-password"
     | "/_signedOut/sign-in"
     | "/_signedOut/verify-email"
@@ -194,6 +206,13 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof SignedOutForgotPasswordRouteImport;
       parentRoute: typeof SignedOutRoute;
     };
+    "/_signedOut/register": {
+      id: "/_signedOut/register";
+      path: "/register";
+      fullPath: "/register";
+      preLoaderRoute: typeof SignedOutRegisterRouteImport;
+      parentRoute: typeof SignedOutRoute;
+    };
     "/_signedOut/reset-password": {
       id: "/_signedOut/reset-password";
       path: "/reset-password";
@@ -233,6 +252,7 @@ const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 interface SignedOutRouteChildren {
   SignedOutAcceptInviteRoute: typeof SignedOutAcceptInviteRoute;
   SignedOutForgotPasswordRoute: typeof SignedOutForgotPasswordRoute;
+  SignedOutRegisterRoute: typeof SignedOutRegisterRoute;
   SignedOutResetPasswordRoute: typeof SignedOutResetPasswordRoute;
   SignedOutSignInRoute: typeof SignedOutSignInRoute;
   SignedOutVerifyEmailRoute: typeof SignedOutVerifyEmailRoute;
@@ -241,6 +261,7 @@ interface SignedOutRouteChildren {
 const SignedOutRouteChildren: SignedOutRouteChildren = {
   SignedOutAcceptInviteRoute: SignedOutAcceptInviteRoute,
   SignedOutForgotPasswordRoute: SignedOutForgotPasswordRoute,
+  SignedOutRegisterRoute: SignedOutRegisterRoute,
   SignedOutResetPasswordRoute: SignedOutResetPasswordRoute,
   SignedOutSignInRoute: SignedOutSignInRoute,
   SignedOutVerifyEmailRoute: SignedOutVerifyEmailRoute,

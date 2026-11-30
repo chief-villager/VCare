@@ -11,6 +11,10 @@ const messages: Partial<Record<string, ParseKeys>> = {
   "Auth.InvalidResetLink": "problems.invalidResetLink",
   "Auth.InvalidVerificationLink": "problems.invalidVerificationLink",
   "Auth.InvalidInvitation": "problems.invalidInvitation",
+  "Auth.EmailRegistered": "problems.emailRegistered",
+  "Auth.UsernameTaken": "problems.usernameTaken",
+  "CareHomes.InvalidTimeZone": "problems.invalidTimeZone",
+  "Staffs.PasswordRequired": "problems.passwordRequired",
 };
 
 interface MessageOptions {

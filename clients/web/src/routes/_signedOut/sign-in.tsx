@@ -99,10 +99,9 @@ function SignIn() {
           </Link>
         </li>
         <li>
-          {/* Not a <Link> yet: registering isn't one of the app's routes until it's built. */}
-          <a href="/register" className={link}>
+          <Link to="/register" className={link}>
             {t("signIn.register")}
-          </a>
+          </Link>
         </li>
       </ul>
     </>

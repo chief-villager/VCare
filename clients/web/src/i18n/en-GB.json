@@ -100,6 +100,43 @@
     "invalidVerificationLink": "This link has expired or has been used.",
     "invalidInvitation": "This invitation has expired or has been used. Ask your manager to invite you again.",
     "tooManyAttempts": "Too many attempts from this device. Wait a minute, then try again.",
-    "tooManyLinks": "Too many links asked for from this device. Wait 15 minutes, then try again."
+    "tooManyLinks": "Too many links asked for from this device. Wait 15 minutes, then try again.",
+    "emailRegistered": "An account already uses this email.",
+    "usernameTaken": "That username is taken.",
+    "invalidTimeZone": "Choose a time zone from the list.",
+    "passwordRequired": "Choose a password.",
+    "tooManyRegistrations": "Too many registrations from this device. Wait 15 minutes, then try again."
+  },
+  "register": {
+    "heading": "Register a care home",
+    "step1": "Step 1 of 2: Your care home",
+    "step2": "Step 2 of 2: The first administrator",
+    "careHomeName": "Name",
+    "nameRequired": "Enter the care home's name.",
+    "addressRequired": "Enter an address.",
+    "emailInvalid": "Enter an email address, like name@example.com.",
+    "timeZoneConfirm": "I've checked the time zone. Dose times will follow this clock.",
+    "timeZoneUnconfirmed": "Tick the box to confirm the time zone.",
+    "continue": "Continue",
+    "back": "Back",
+    "firstName": "First name",
+    "firstNameRequired": "Enter a first name.",
+    "lastName": "Last name",
+    "lastNameRequired": "Enter a last name.",
+    "phone": "Phone",
+    "phoneRequired": "Enter a phone number.",
+    "userName": "Username",
+    "userNameRequired": "Choose a username.",
+    "submit": "Register care home",
+    "checkEmailHeading": "Check your email",
+    "checkEmail": "Check your email. We've sent a link to {{email}}. Open it to confirm your address, then sign in.",
+    "signIn": "Go to sign in",
+    "address": "Address"
+  },
+  "timeZone": {
+    "label": "Time zone",
+    "search": "Search time zones",
+    "option": "{{zone}} ({{time}} now)",
+    "required": "Choose a time zone from the list."
   }
 }
