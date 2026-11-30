@@ -1,5 +1,5 @@
 # What scripts/e2e.sh runs the API against: SQL Server, and Mailpit to catch the email it sends.
-# Every value here is a throwaway test value.
+# Every value here is a throwaway test value. The host ports come from the script's E2E_*_PORT.
 name: vcare-e2e
 
 services:
@@ -11,7 +11,7 @@ services:
       ACCEPT_EULA: "Y"
       MSSQL_SA_PASSWORD: "E2e_Test_Passw0rd!"
     ports:
-      - "1433:1433"
+      - "${E2E_SQL_PORT:-1433}:1433"
     healthcheck:
       test:
         - CMD-SHELL
@@ -25,5 +25,5 @@ services:
     # The image checks its own health.
     image: axllent/mailpit:v1.34
     ports:
-      - "1025:1025" # SMTP
-      - "8025:8025" # the web UI and the API the tests read email from
+      - "${E2E_SMTP_PORT:-1025}:1025" # SMTP
+      - "${E2E_MAILPIT_PORT:-8025}:8025" # the web UI and the API the tests read email from

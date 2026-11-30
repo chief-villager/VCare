@@ -260,8 +260,8 @@ invite a carer, who chooses a password and is sent to the carer app; and check t
 pages and the signed-in shell with axe.
 
 It needs Docker, the .NET 10 SDK with `dotnet-ef`, Node 22 with the `clients` workspace
-installed, and ports 1433, 1025, 8025 and 8080 free. Install Playwright's Chromium once, then run
-the script from anywhere:
+installed, and four free ports. Install Playwright's Chromium once, then run the script from
+anywhere:
 
 ```bash
 cd clients
@@ -270,9 +270,22 @@ cd ..
 scripts/e2e.sh
 ```
 
+If a port is taken, such as a local SQL Server on 1433, move it with these variables:
+
+| Variable | Default | What listens there |
+|---|---|---|
+| `E2E_API_PORT` | `8080` | The API, serving the app |
+| `E2E_SQL_PORT` | `1433` | SQL Server |
+| `E2E_SMTP_PORT` | `1025` | Mailpit's SMTP |
+| `E2E_MAILPIT_PORT` | `8025` | Mailpit's web UI and API |
+
+The script derives every address from them, the emailed links included, and sets the tests'
+`E2E_BASE_URL` itself.
+
 The script starts SQL Server and Mailpit (`scripts/e2e/docker-compose.yml`), migrates the
 database, builds the app into `src/VCare.Api/wwwroot`, and starts the API on
-`http://localhost:8080` in Production, with every setting a test value from the environment.
+`http://localhost:$E2E_API_PORT` in Production, with every setting a test value from the
+environment.
 However it ends, it stops the API and removes the containers, their data and the copied app, and
 when it fails it prints the API's log. Arguments go to `playwright test`, such as
 `scripts/e2e.sh --headed`. The report is written to `clients/web/playwright-report`. CI runs the

@@ -10,6 +10,7 @@ export default defineConfig({
   // "never": the default opens the report on a failure and waits, which would hold up the script.
   reporter: [["list"], ["html", { outputFolder: "playwright-report", open: "never" }]],
   use: {
+    // scripts/e2e.sh sets it from E2E_API_PORT; the default is the script's own.
     baseURL: process.env.E2E_BASE_URL ?? "http://localhost:8080",
     trace: "retain-on-failure",
   },

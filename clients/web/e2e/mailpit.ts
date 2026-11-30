@@ -1,5 +1,6 @@
-// Reads the email the API sent, from the Mailpit that scripts/e2e.sh starts.
-const mailpit = "http://localhost:8025";
+// Reads the email the API sent, from the Mailpit that scripts/e2e.sh starts. The script sets
+// both variables; the defaults are its own.
+const mailpit = `http://localhost:${process.env.E2E_MAILPIT_PORT ?? "8025"}`;
 const app = process.env.E2E_BASE_URL ?? "http://localhost:8080";
 
 /** What Mailpit's search gives, newest first. */

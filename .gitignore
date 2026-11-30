@@ -23,3 +23,6 @@ node_modules/
 clients/**/dist/
 clients/web/test-results/
 clients/web/playwright-report/
+
+# The built office app, copied in by scripts/e2e.sh (and only into the image otherwise).
+src/VCare.Api/wwwroot/

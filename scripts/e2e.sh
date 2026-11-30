@@ -6,12 +6,24 @@
 #   scripts/e2e.sh --headed   # arguments go to `playwright test`
 #
 # Needs Docker, the .NET 10 SDK with dotnet-ef, Node 22 with corepack, the clients workspace
-# installed, Playwright's Chromium, and ports 1433, 1025, 8025 and 8080 free. However it ends,
-# it stops the API, removes the containers and their data, and removes the copied app.
+# installed, Playwright's Chromium, and four free ports. However it ends, it stops the API,
+# removes the containers and their data, and removes the copied app.
+#
+# A taken port moves with its variable, shown here with its default. The compose file reads
+# them too, and every address below is derived from them:
+#   E2E_API_PORT=8080  E2E_SQL_PORT=1433  E2E_SMTP_PORT=1025  E2E_MAILPIT_PORT=8025
 set -euo pipefail
 
+export E2E_API_PORT="${E2E_API_PORT:-8080}"
+export E2E_SQL_PORT="${E2E_SQL_PORT:-1433}"
+export E2E_SMTP_PORT="${E2E_SMTP_PORT:-1025}"
+export E2E_MAILPIT_PORT="${E2E_MAILPIT_PORT:-8025}"
+# Where the tests open the app and expect its emailed links to go. Always derived, so a value
+# set on its own can't point the tests away from the API.
+export E2E_BASE_URL="http://localhost:$E2E_API_PORT"
+app_url="$E2E_BASE_URL"
+
 root="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
-app_url="http://localhost:8080"
 wwwroot="$root/src/VCare.Api/wwwroot"
 compose=(docker compose --file "$root/scripts/e2e/docker-compose.yml")
 api_log="$(mktemp "${TMPDIR:-/tmp}/vcare-e2e-api.XXXXXX")"
@@ -40,7 +52,7 @@ trap 'exit 143' TERM
 # Every setting comes from the environment, as in the container, and all of them are test values.
 # Production, as deployed: it loads no user secrets, and the API logs JSON.
 export ASPNETCORE_ENVIRONMENT=Production
-export ConnectionStrings__Default='Server=127.0.0.1,1433;Database=VCare;User Id=sa;Password=E2e_Test_Passw0rd!;TrustServerCertificate=True'
+export ConnectionStrings__Default="Server=127.0.0.1,$E2E_SQL_PORT;Database=VCare;User Id=sa;Password=E2e_Test_Passw0rd!;TrustServerCertificate=True"
 export Jwt__Key='e2e-only-signing-key-not-a-secret-0123456789abcdef0123456789abcdef'
 export Jwt__Issuer=vcare-e2e
 export Jwt__Audience=vcare-e2e
@@ -50,7 +62,7 @@ export Hosting__VerifyEmailPageUrl="$app_url/verify-email"
 export Hosting__AcceptInvitePageUrl="$app_url/accept-invite"
 export Hosting__ResetPasswordPageUrl="$app_url/reset-password"
 export Smtp__Host=127.0.0.1
-export Smtp__Port=1025
+export Smtp__Port="$E2E_SMTP_PORT"
 export Smtp__User=
 export Smtp__Password=
 export Smtp__FromAddress=noreply@vcare.test
