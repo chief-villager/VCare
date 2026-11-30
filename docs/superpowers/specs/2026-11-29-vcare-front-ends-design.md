@@ -715,6 +715,15 @@ for borders and icons. A pair that fails is changed in the token file, not overr
 
 The sizes are rough, for one developer, and are there to set the order, not a deadline.
 
+Phase 2 is built as four plans, each of them working software on its own:
+
+- **2a Foundations:** the workspace and shared packages, sign-in and the pages emailed links open, registering a home, settings, the API serving the app, and CI with an end-to-end test.
+- **2b Residents.**
+- **2c Medicines** and the MAR chart.
+- **2d Staff, care plans and visits.**
+
+Each plan is written when the one before it is done.
+
 | Phase | What | Rough size | Done when |
 |---|---|---|---|
 | 1 | **API for the office app** (8, phase 1) | 1–2 weeks | All nine changes merged, with tests. CI is green, including the contract test |
