@@ -1,11 +1,18 @@
 import { describe, expect, it } from "vitest";
 import { formatHomeTime, formatInstant, nowInZone, zoneLabel } from "./time";
 
+it("runs with the device zone set to Auckland, so no test can pass by using it", () => {
+  expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Pacific/Auckland");
+});
+
 describe("formatHomeTime", () => {
   it("shows a wall-clock time exactly as the API sent it", () => {
     expect(formatHomeTime("2026-11-30T08:05:00", "time")).toBe("08:05");
     expect(formatHomeTime("1940-02-03T00:00:00", "date")).toBe("3 Feb 1940");
     expect(formatHomeTime("2026-11-30T20:00:00", "dateTime")).toBe("30 Nov 2026, 20:00");
+  });
+  it("writes September as Sep and midnight as 00", () => {
+    expect(formatHomeTime("2026-09-03T00:05:00", "dateTime")).toBe("3 Sep 2026, 00:05");
   });
   it("refuses a UTC time, so the two kinds can't be mixed up", () => {
     expect(() => formatHomeTime("2026-11-30T08:05:00Z", "time")).toThrow(
@@ -20,6 +27,17 @@ describe("formatInstant", () => {
     expect(formatInstant("2026-07-01T07:30:00Z", "Europe/London", "time")).toBe("08:30");
     expect(formatInstant("2026-12-01T07:30:00Z", "Europe/London", "time")).toBe("07:30");
     expect(formatInstant("2026-12-01T23:30:00Z", "Europe/London", "date")).toBe("1 Dec 2026");
+  });
+  it("accepts fractions of a second and numeric offsets", () => {
+    expect(formatInstant("2026-11-30T07:30:00.1234567Z", "Europe/London", "time")).toBe("07:30");
+    expect(formatInstant("2026-11-30T02:30:00-05:00", "Europe/London", "time")).toBe("07:30");
+    expect(formatInstant("2026-11-30T08:30:00+01:00", "Europe/London", "time")).toBe("07:30");
+  });
+  it("refuses a date with no time, a lowercase z and an impossible date", () => {
+    const message = "Expected a UTC time ending in Z or an offset";
+    expect(() => formatInstant("2026-11-30", "Europe/London", "date")).toThrow(message);
+    expect(() => formatInstant("2026-11-30T07:30:00z", "Europe/London", "time")).toThrow(message);
+    expect(() => formatInstant("2026-13-45T07:30:00Z", "Europe/London", "time")).toThrow(message);
   });
   it("refuses a time with no zone", () => {
     expect(() => formatInstant("2026-12-01T07:30:00", "Europe/London", "time")).toThrow(

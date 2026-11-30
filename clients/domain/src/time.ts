@@ -1,6 +1,7 @@
 export type TimeStyle = "time" | "date" | "dateTime";
 
-const hasOffset = /(?:Z|[+-]\d{2}(?::?\d{2})?)$/i;
+const instant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const wallClock = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 
 function format(date: Date, timeZone: string, style: TimeStyle): string {
@@ -8,13 +9,14 @@ function format(date: Date, timeZone: string, style: TimeStyle): string {
     timeZone,
     hourCycle: "h23",
     day: "numeric",
-    month: "short",
+    month: "numeric",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit",
   }).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
-  const day = `${get("day")} ${get("month")} ${get("year")}`;
+  const month = months[Number(get("month")) - 1] ?? "";
+  const day = `${get("day")} ${month} ${get("year")}`;
   const time = `${get("hour")}:${get("minute")}`;
   switch (style) {
     case "time":
@@ -41,10 +43,11 @@ export function formatHomeTime(wallClockValue: string, style: TimeStyle): string
 
 /** Formats an instant (ending in Z or an offset) in the named IANA zone. */
 export function formatInstant(utc: string, timeZone: string, style: TimeStyle): string {
-  if (!hasOffset.test(utc)) {
+  const date = new Date(utc);
+  if (!instant.test(utc) || Number.isNaN(date.getTime())) {
     throw new Error("Expected a UTC time ending in Z or an offset");
   }
-  return format(new Date(utc), timeZone, style);
+  return format(date, timeZone, style);
 }
 
 /** The header clock: today's date and the time in the home's zone. */
