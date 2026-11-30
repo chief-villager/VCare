@@ -78,6 +78,38 @@ internal  class PatientService(
             return Result.Success(document);
         }
 
+        public async Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(PatientId patientId, CancellationToken cancellationToken)
+        {
+            var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
+            if (patient is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(PatientErrors.NotFound(patientId.Value));
+            }
+            if (currentUser.CareHomeId != patient.CareHomeId.Value)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(PatientErrors.OtherCareHome);
+            }
+            if (patient.ProfilePictureUrl is null)
+            {
+                return Result.Failure<(Stream Content, string ContentType)>(Error.NotFound("Patients.NoPhoto", "This resident has no photo."));
+            }
+            return Result.Success(await documentService.GetProfileImageAsync(patient.ProfilePictureUrl, BucketName, cancellationToken));
+        }
+
+        public async Task<Result<IReadOnlyList<DocumentListItem>>> ListDocumentsAsync(PatientId patientId, CancellationToken cancellationToken)
+        {
+            var patient = await repository.GetByIdAsync(patientId.Value, cancellationToken);
+            if (patient is null)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(PatientErrors.NotFound(patientId.Value));
+            }
+            if (currentUser.CareHomeId != patient.CareHomeId.Value)
+            {
+                return Result.Failure<IReadOnlyList<DocumentListItem>>(PatientErrors.OtherCareHome);
+            }
+            return Result.Success(await repository.ListDocumentsAsync(patientId.Value, cancellationToken));
+        }
+
         public async Task<Result<string>> UploadProfileImageForPatientAsync(PatientId patientId, IFormFile formFile, CancellationToken cancellationToken)
         {
             if (formFile.Length <= 0)

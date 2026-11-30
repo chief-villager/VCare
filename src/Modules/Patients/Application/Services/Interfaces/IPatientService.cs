@@ -13,6 +13,8 @@ namespace Patients.Application.Services.Interfaces
     public interface IPatientService
     {
         Task<Result<(Stream Content, string ContentType)>> GetPatientDocumentsAsync(PatientId patientId, string key, CancellationToken cancellationToken);
+        Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(PatientId patientId, CancellationToken cancellationToken);
+        Task<Result<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>> ListDocumentsAsync(PatientId patientId, CancellationToken cancellationToken);
         Task<Result<string>> UploadProfileImageForPatientAsync(PatientId patientId, IFormFile formFile, CancellationToken cancellationToken);
         Task<Result<string>> UploadPatientDocumentAsync(PatientId patientId, IFormFile formFile, string fileName, CancellationToken cancellationToken);
         Task<PatientResponse?> GetByIdAsync(Guid id, CancellationToken cancellationToken = default);

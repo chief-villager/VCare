@@ -1,9 +1,12 @@
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Testcontainers.MsSql;
+using VCare.SharedKernel.Abstractions;
 using Xunit;
 
 namespace VCare.IntegrationTests;
@@ -57,6 +60,9 @@ public sealed class SqlServerCollection : ICollectionFixture<SqlServerFixture>
 /// <summary>The API with just enough configuration to start, on the test database.</summary>
 public sealed class VCareApi(string connectionString) : WebApplicationFactory<Program>
 {
+    /// <summary>Every email the API has sent this run, in place of the mail server.</summary>
+    public CapturedEmails Emails { get; } = new();
+
     protected override void ConfigureWebHost(IWebHostBuilder builder)
     {
         builder.UseEnvironment("Testing");
@@ -67,13 +73,22 @@ public sealed class VCareApi(string connectionString) : WebApplicationFactory<Pr
         builder.UseSetting("Jwt:DurationInMinutes", "15");
         builder.UseSetting("Hosting:BaseUrl", "http://localhost");
         builder.UseSetting("Hosting:ResetPasswordPageUrl", "http://localhost/reset");
-        // Nothing listens here: a send fails, is logged, and the request carries on.
+        builder.UseSetting("Hosting:VerifyEmailPageUrl", "http://localhost/verify-email");
+        builder.UseSetting("Hosting:AcceptInvitePageUrl", "http://localhost/accept-invite");
+        // Still checked at start-up, though Emails means nothing is sent over SMTP.
         builder.UseSetting("Smtp:Host", "127.0.0.1");
         builder.UseSetting("Smtp:Port", "1");
         builder.UseSetting("Smtp:FromAddress", "noreply@vcare.test");
         builder.UseSetting("Storage:BaseUrl", "http://localhost");
         builder.UseSetting("Storage:BucketName", "unused");
         builder.UseSetting("BackgroundJobs:Enabled", "false");
+        builder.ConfigureTestServices(services =>
+        {
+            services.RemoveAll<INotification>();
+            services.AddSingleton<INotification>(Emails);
+            services.RemoveAll<IDocumentService>();
+            services.AddSingleton<IDocumentService>(new InMemoryDocuments());
+        });
     }
 
     /// <summary>Every module's DbContext types, found in the loaded module assemblies.</summary>

@@ -269,7 +269,12 @@ public class StaffAccountTests
         public void Update(Staff s) { }
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) => Task.FromResult(false);
+        public Task<IReadOnlyList<Staff>> ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default) =>
             Task.FromResult(staff.Count(s => s.IsActive && s.Role == "Admin"));
     }
@@ -300,6 +305,8 @@ public class StaffAccountTests
         public Task<Result> ValidateNewUserAsync(string username, string email, string password, string roleName) => throw new NotSupportedException();
         public Task<Result> LogoutAsync(string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> GenerateEmailVerificationLinkAsync(string email) => Task.FromResult(Result.Success("https://vcare.example/verify"));
+        public Task<Result<string>> GenerateInvitationLinkAsync(string email) => throw new NotSupportedException();
+        public Task<Result> AcceptInvitationAsync(string email, string token, string password) => throw new NotSupportedException();
         public Task<bool> NeedsEmailVerificationAsync(string email) => throw new NotSupportedException();
         public Task<Result> VerifyEmailAsync(string email, string token) => throw new NotSupportedException();
         public Task<Result<bool>> ResetPasswordAsync(string password, string email, string token) => throw new NotSupportedException();
@@ -310,6 +317,7 @@ public class StaffAccountTests
     {
         public Task<Result> SendEmailVerificationLinkAsync(string email, string userName, string url, CancellationToken cancellationToken) => Task.FromResult(Result.Success());
         public Task<Result> SendPasswordResetLinkAsync(string email, string url, CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing should be sent.");
+        public Task<Result> SendInvitationAsync(string email, string firstName, string userName, string url, CancellationToken cancellationToken) => throw new InvalidOperationException("Nothing should be sent.");
     }
 
     private sealed class Caller(Guid userId) : ICurrentUser
@@ -328,7 +336,7 @@ public class StaffAccountTests
         var signIn = new SignIn();
         return (new StaffService(new Repository(staff), signIn, new Caller(caller), null!,
             Options.Create(new StorageEntity { BaseUrl = "https://example.invalid", BucketName = "vcare" }),
-            new NoEmail(), NullLogger<StaffService>.Instance), signIn);
+            new NoEmail(), Options.Create(new Hosting()), NullLogger<StaffService>.Instance), signIn);
     }
 
     [Fact]

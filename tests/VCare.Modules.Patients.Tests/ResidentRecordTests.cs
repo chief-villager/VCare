@@ -266,6 +266,8 @@ public class ResidentRecordServiceTests
             Saves++;
             return Task.CompletedTask;
         }
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(Guid patientId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(Guid patientId, string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(false);
         public Task<bool> NhsNumberInUseAsync(string nhsNumber, Guid exceptPatientId, CancellationToken cancellationToken = default) =>

@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using VCare.SharedKernel.Persistence;
 
 namespace VCare.SharedKernel.Auditing;
 
@@ -22,6 +23,7 @@ public static class AuditModel
             });
             entry.HasKey(e => e.Id);
             entry.Property(e => e.Id).ValueGeneratedNever();
+            entry.Property(e => e.OccurredAt).HasConversion(UtcDateTime.Converter);
             entry.Property(e => e.Action).HasMaxLength(20).IsUnicode(false);
             entry.Property(e => e.EntityType).HasMaxLength(100);
             entry.Property(e => e.EntityId).HasMaxLength(100);

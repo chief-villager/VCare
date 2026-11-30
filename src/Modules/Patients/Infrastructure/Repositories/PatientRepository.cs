@@ -3,6 +3,7 @@ using VCare.Modules.Patients.Application.Abstractions;
 using VCare.Modules.Patients.Domain.Entities;
 using VCare.Modules.Patients.Infrastructure.Persistence;
 using VCare.SharedKernel.Abstractions;
+using VCare.SharedKernel.Domain;
 
 namespace VCare.Modules.Patients.Infrastructure.Repositories;
 
@@ -25,6 +26,8 @@ internal sealed class PatientRepository(PatientsDbContext context) : IPatientRep
             .AsNoTracking()
             // For each resident's latest weight on the list.
             .Include(p => p.Weights)
+            // For who is away: the open absences only.
+            .Include(p => p.Absences.Where(a => a.EndedAt == null))
             .AsSplitQuery()
             .OrderBy(p => p.Lastname)
             .ThenBy(p => p.Firstname)
@@ -40,6 +43,18 @@ internal sealed class PatientRepository(PatientsDbContext context) : IPatientRep
     {
         var except = new PatientId(exceptPatientId);
         return await context.Patients.AnyAsync(p => p.NhsNumber == nhsNumber && p.Id != except, cancellationToken);
+    }
+
+    public async Task<IReadOnlyList<DocumentListItem>> ListDocumentsAsync(Guid patientId, CancellationToken cancellationToken = default)
+    {
+        var id = new PatientId(patientId);
+        return await context.Patients
+            .AsNoTracking()
+            .Where(p => p.Id == id)
+            .SelectMany(p => p.Documents)
+            .OrderBy(d => d.FileName)
+            .Select(d => new DocumentListItem(d.StorageKeyName, d.FileName))
+            .ToListAsync(cancellationToken);
     }
 
     public async Task<bool> OwnsStorageKeyAsync(Guid patientId, string storageKey, CancellationToken cancellationToken = default)

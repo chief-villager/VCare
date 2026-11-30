@@ -61,10 +61,11 @@ public static class AuditModule
         // Who did what to a resident's record, and who looked at it. For admins.
         app.MapGet("/api/patient/{patientId:Guid}/audit", GetResidentTrail)
             .WithTags("Audit")
-            .RequireAuthorization("Admin_Role");
+            .RequireAuthorization("Admin_Role")
+            .Produces<IReadOnlyList<AuditEntryResponse>>(StatusCodes.Status200OK);
     }
 
-    private static async Task<IResult> GetResidentTrail(Guid patientId, DateTime? before, int? take, AuditTrail trail,
+    private static async Task<IResult> GetResidentTrail(Guid patientId, DateTimeOffset? before, int? take, AuditTrail trail,
         CancellationToken cancellationToken) =>
-        TypedResults.Ok(await trail.ForResidentAsync(patientId, before, take ?? 100, cancellationToken));
+        TypedResults.Ok(await trail.ForResidentAsync(patientId, before?.UtcDateTime, take ?? 100, cancellationToken));
 }

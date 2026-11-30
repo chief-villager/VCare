@@ -9,6 +9,7 @@ using Patients.Application.Dtos;
 using Patients.Application.Services.Interfaces;
 using VCare.Modules.Patients.Application.Dtos;
 using VCare.SharedKernel.Abstractions;
+using VCare.SharedKernel.Domain;
 using VCare.SharedKernel.Results;
 
 namespace Patients.Presenstation
@@ -20,17 +21,29 @@ namespace Patients.Presenstation
             // The care home is taken from the caller's token, not the route, so
             // every read below is already scoped to it by the query filter.
             var patient = app.MapGroup("/api/patient").WithTags("Patients").RequireAuthorization();
-            patient.MapPost("/",RegisterPatient).RequireAuthorization("Admin_Role");
-            patient.MapGet("/",ListPatients).RequireAuthorization("Admin_Or_Carer");
-            patient.MapGet("/{patientId:Guid}",GetPatient).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPut("/{patientId:Guid}",UpdatePatient).RequireAuthorization("Admin_Role");
+            patient.MapPost("/",RegisterPatient).RequireAuthorization("Admin_Role")
+                .Produces<PatientResponse>(StatusCodes.Status201Created);
+            patient.MapGet("/",ListPatients).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<PatientListItem>>(StatusCodes.Status200OK);
+            patient.MapGet("/{patientId:Guid}",GetPatient).RequireAuthorization("Admin_Or_Carer")
+                .Produces<PatientResponse>(StatusCodes.Status200OK);
+            patient.MapPut("/{patientId:Guid}",UpdatePatient).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
             // A file upload is a form post, which minimal APIs guard with an antiforgery
             // token by default. Callers sign in with a bearer token, not a cookie, so a
             // forged cross-site request has nothing to ride on; and with no antiforgery
             // middleware the default made every upload fail with a 500.
-            patient.MapPost("/{patientId:Guid}/document",UploadPatientDocument).RequireAuthorization("Admin_Role").DisableAntiforgery();
-            patient.MapPost("/{patientId:Guid}/profile-image",UploadProfileImageForPatient).RequireAuthorization("Admin_Role").DisableAntiforgery();
-            patient.MapGet("/{patientId:Guid}/document",GetPatientDocument).RequireAuthorization("Admin_Or_Carer");
+            patient.MapPost("/{patientId:Guid}/document",UploadPatientDocument).RequireAuthorization("Admin_Role").DisableAntiforgery()
+                .Produces<UploadedFileResponse>(StatusCodes.Status200OK);
+            patient.MapPost("/{patientId:Guid}/profile-image",UploadProfileImageForPatient).RequireAuthorization("Admin_Role").DisableAntiforgery()
+                .Produces<UploadedFileResponse>(StatusCodes.Status200OK);
+            patient.MapGet("/{patientId:Guid}/document",GetPatientDocument).RequireAuthorization("Admin_Or_Carer")
+                .Produces<Stream>(StatusCodes.Status200OK, contentType: "application/octet-stream");
+            // Every screen that records against a resident shows their photo.
+            patient.MapGet("/{patientId:Guid}/profile-image",GetPatientProfileImage).RequireAuthorization("Admin_Or_Carer")
+                .Produces<Stream>(StatusCodes.Status200OK, contentType: "image/jpeg", additionalContentTypes: ["image/png", "image/webp", "image/heic"]);
+            patient.MapGet("/{patientId:Guid}/documents",ListPatientDocuments).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<DocumentListItem>>(StatusCodes.Status200OK);
 
             // Allergies and absences, which Medications acts on.
             app.AddResidentRecordEndpoints();
@@ -40,12 +53,12 @@ namespace Patients.Presenstation
         public async static Task<IResult>UploadPatientDocument(Guid patientId, IFormFile formFile, string fileName, IPatientService patientService, CancellationToken cancellationToken)
         {
              var result = await patientService.UploadPatientDocumentAsync(new PatientId(patientId), formFile,fileName,cancellationToken);
-             return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { Key = result.Value });
+             return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new UploadedFileResponse(result.Value));
         }
         public async static Task<IResult>UploadProfileImageForPatient(Guid patientId, IFormFile formFile, IPatientService patientService, CancellationToken cancellationToken)
         {
              var result = await patientService.UploadProfileImageForPatientAsync(new PatientId(patientId), formFile,cancellationToken);
-             return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { Key = result.Value });
+             return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new UploadedFileResponse(result.Value));
         }
 
         public async static Task<IResult>GetPatientDocument(Guid patientId, string key, IPatientService patientService, CancellationToken cancellationToken)
@@ -56,6 +69,20 @@ namespace Patients.Presenstation
                 fileDownloadName: VCare.SharedKernel.Domain.StorageKeys.DownloadName(key));
         }
 
+
+        public async static Task<IResult>GetPatientProfileImage(Guid patientId, IPatientService patientService, HttpContext httpContext, CancellationToken cancellationToken)
+        {
+            var result = await patientService.GetProfileImageAsync(new PatientId(patientId), cancellationToken);
+            if (result.IsFailure) return result.ToProblem();
+            httpContext.Response.Headers.CacheControl = "private, max-age=300";
+            return TypedResults.File(result.Value.Content, result.Value.ContentType);
+        }
+
+        public async static Task<IResult>ListPatientDocuments(Guid patientId, IPatientService patientService, CancellationToken cancellationToken)
+        {
+            var result = await patientService.ListDocumentsAsync(new PatientId(patientId), cancellationToken);
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(result.Value);
+        }
 
         public async static Task<IResult>RegisterPatient(RegisterPatientRequest request, IPatientService patientService, CancellationToken cancellationToken)
         {

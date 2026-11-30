@@ -60,7 +60,7 @@ namespace Medications.Application.Services
 
     public sealed record StatusChangeResponse(OrderStatus From, OrderStatus To, DateTime ChangedAt, Guid ChangedByStaffId, string Reason);
 
-    public record ScheduleResponse(Guid ScheduleId,string Dose, FrequencyType FType, List<TimeOnly> Times, int IntervalDays, DayOfWeekFlags DaysOfWeek, DateOnly? AnchorDate, DateOnly EffectiveFrom, DateOnly? EffectiveTo, int Sequence);
+    public record ScheduleResponse(Guid ScheduleId,string Dose, FrequencyType FType, List<TimeOnly> Times, int IntervalDays, string DaysOfWeek, DateOnly? AnchorDate, DateOnly EffectiveFrom, DateOnly? EffectiveTo, int Sequence);
 
     /// <summary>
     /// Signing off one scheduled dose. <see cref="AdministeredAt"/> is when it was

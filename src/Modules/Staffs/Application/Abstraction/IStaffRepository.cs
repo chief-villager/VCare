@@ -11,6 +11,9 @@ namespace Staffs.Application.Abstraction
         Task<Staff?> GetByIdAsync(VCare.SharedKernel.Abstractions.StaffId id, CancellationToken cancellationToken = default);
         Task<Staff?> GetByEmailAsync(string email, CancellationToken cancellationToken = default);
 
+        /// <summary>Everyone in the care home, deactivated staff included, by last name then first name.</summary>
+        Task<IReadOnlyList<Staff>> ListAsync(VCare.SharedKernel.Abstractions.CareHomeId careHomeId, CancellationToken cancellationToken = default);
+
         Task AddAsync(Staff staff, CancellationToken cancellationToken = default);
         
         void Update(Staff staff);
@@ -23,6 +26,8 @@ namespace Staffs.Application.Abstraction
 
         /// <summary>Active admins in the caller's care home: a home must always keep one.</summary>
         Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default);
+
+        Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(VCare.SharedKernel.Abstractions.StaffId staffId, CancellationToken cancellationToken = default);
 
         /// <summary>True when the storage key is one of this staff member's documents
         /// or their profile image: the only objects a download for them may return.</summary>

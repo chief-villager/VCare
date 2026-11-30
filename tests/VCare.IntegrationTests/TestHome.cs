@@ -8,10 +8,44 @@ using Xunit;
 
 namespace VCare.IntegrationTests;
 
+/// <summary>A carer added to a test home, signed in.</summary>
+public sealed record TestCarer(Guid StaffId, string UserName, HttpClient Client);
+
 /// <summary>A registered care home with its admin signed in, made through the API.</summary>
-public sealed record TestHome(Guid CareHomeId, Guid AdminStaffId, HttpClient Admin)
+public sealed record TestHome(Guid CareHomeId, Guid AdminStaffId, HttpClient Admin, SqlServerFixture Sql)
 {
     internal const string Password = "Integration!Passw0rd";
+
+    /// <summary>Adds a carer to the home, confirms their email and signs them in.</summary>
+    public async Task<TestCarer> AddCarerAsync(string firstName)
+    {
+        var unique = Guid.NewGuid().ToString("N")[..8];
+        var userName = $"{firstName.ToLowerInvariant()}.{unique}";
+        var created = await Admin.PostAsJsonAsync("/api/staff", new
+        {
+            firstName, lastName = "Carer", email = $"{userName}@carers.test", phoneNumber = "07000000002",
+            address = "2 High Street", role = "Carer", password = Password, userName,
+        });
+        Assert.Equal(HttpStatusCode.Created, created.StatusCode);
+        var staffId = (await created.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("id").GetGuid();
+
+        await using (var connection = new SqlConnection(Sql.ConnectionString))
+        {
+            await connection.OpenAsync();
+            await using var command = new SqlCommand("UPDATE Auth.AspNetUsers SET EmailConfirmed = 1 WHERE UserName = @user", connection);
+            command.Parameters.AddWithValue("@user", userName);
+            await command.ExecuteNonQueryAsync();
+        }
+
+        using var anonymous = Sql.Api.CreateClient();
+        var login = await anonymous.PostAsJsonAsync("/api/auth/login", new { userName, password = Password });
+        Assert.Equal(HttpStatusCode.OK, login.StatusCode);
+        var token = (await login.Content.ReadFromJsonAsync<JsonElement>()).GetProperty("accessToken").GetString();
+
+        var client = Sql.Api.CreateClient();
+        client.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
+        return new TestCarer(staffId, userName, client);
+    }
 
     public async Task<Guid> RegisterResidentAsync(string firstname)
     {
@@ -55,7 +89,7 @@ public sealed class TestHomes(SqlServerFixture sql)
         var body = await registered.Content.ReadFromJsonAsync<JsonElement>();
         var adminId = body.GetProperty("adminStaffId").GetGuid();
 
-        // The verification email goes nowhere in tests; confirm the address directly.
+        // Nothing here follows the verification email; confirm the address directly.
         await using (var connection = new SqlConnection(sql.ConnectionString))
         {
             await connection.OpenAsync();
@@ -71,6 +105,6 @@ public sealed class TestHomes(SqlServerFixture sql)
         var admin = sql.Api.CreateClient();
         admin.DefaultRequestHeaders.Authorization = new AuthenticationHeaderValue("Bearer", token);
         var careHomeId = body.TryGetProperty("careHomeId", out var id) ? id.GetGuid() : Guid.Empty;
-        return new TestHome(careHomeId, adminId, admin);
+        return new TestHome(careHomeId, adminId, admin, sql);
     }
 }

@@ -18,13 +18,17 @@ namespace CarePlans.Presentation
         public static void AddCarePlanEndpoint(this IEndpointRouteBuilder app)
         {
             var careplan = app.MapGroup("/api/patient/{patientId:Guid}/careplan").WithTags("CarePlan").RequireAuthorization();
-            careplan.MapGet("/", GetCarePlan).RequireAuthorization("Admin_Or_Carer");
-            careplan.MapPost("/",CreateCarePlan).RequireAuthorization("Admin_Role");
+            careplan.MapGet("/", GetCarePlan).RequireAuthorization("Admin_Or_Carer")
+                .Produces<CarePlanResponse>(StatusCodes.Status200OK);
+            careplan.MapPost("/",CreateCarePlan).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status201Created);
             careplan.MapPut("/{carePlanId:Guid}",UpdateCarePlan).RequireAuthorization("Admin_Role");
 
             // Every version the plan has had, and the plan as it stood at any one.
-            careplan.MapGet("/versions", GetVersions).RequireAuthorization("Admin_Or_Carer");
-            careplan.MapGet("/versions/{number:int}", GetVersion).RequireAuthorization("Admin_Or_Carer");
+            careplan.MapGet("/versions", GetVersions).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<CarePlanVersionSummary>>(StatusCodes.Status200OK);
+            careplan.MapGet("/versions/{number:int}", GetVersion).RequireAuthorization("Admin_Or_Carer")
+                .Produces<CarePlanVersionResponse>(StatusCodes.Status200OK);
         }
 
         public static async Task<IResult> GetVersions(Guid patientId, ICarePlanService carePlanService, CancellationToken cancellationToken)

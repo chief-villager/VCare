@@ -94,6 +94,8 @@ public class AbsenceRecordTests
             Task.FromResult<IReadOnlyList<Patient>>([patient]);
         public Task AddAsync(Patient p, CancellationToken cancellationToken = default) => Task.CompletedTask;
         public Task SaveChangesAsync(CancellationToken cancellationToken = default) => Task.CompletedTask;
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(Guid patientId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(Guid patientId, string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(false);
         public Task<bool> NhsNumberInUseAsync(string nhsNumber, Guid exceptPatientId, CancellationToken cancellationToken = default) =>

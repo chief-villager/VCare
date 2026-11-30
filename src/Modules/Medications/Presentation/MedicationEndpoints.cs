@@ -19,14 +19,20 @@ namespace Medications.Presentation
                 .WithTags("MedicationOrder")
                 .RequireAuthorization();
 
-            medication.MapPost("/", CreateMedicationOrder).RequireAuthorization("Admin_Role");
-            medication.MapGet("/due", GetDueMedicationForDay).RequireAuthorization("Admin_Or_Carer");
-            medication.MapGet("/outstanding", GetOutstandingMedicationForDay).RequireAuthorization("Admin_Or_Carer");
-            medication.MapGet("/{orderId:Guid}", GetMedicationOrder).RequireAuthorization("Admin_Role");
+            medication.MapPost("/", CreateMedicationOrder).RequireAuthorization("Admin_Role")
+                .Produces<CreateMedicationOrderResponse>(StatusCodes.Status201Created);
+            medication.MapGet("/due", GetDueMedicationForDay).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IEnumerable<DueSlot>>(StatusCodes.Status200OK);
+            medication.MapGet("/outstanding", GetOutstandingMedicationForDay).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IEnumerable<DueSlot>>(StatusCodes.Status200OK);
+            medication.MapGet("/{orderId:Guid}", GetMedicationOrder).RequireAuthorization("Admin_Role")
+                .Produces<MedicationOrderResponse>(StatusCodes.Status200OK);
             medication.MapPut("/{orderId:Guid}/status", UpdateMedicationOrderStatus).RequireAuthorization("Admin_Role");
-            medication.MapPost("/{orderId:Guid}/administrations/{scheduleId:Guid}", RecordMedicationAministration).RequireAuthorization("Admin_Or_Carer");
+            medication.MapPost("/{orderId:Guid}/administrations/{scheduleId:Guid}", RecordMedicationAministration).RequireAuthorization("Admin_Or_Carer")
+                .Produces<MedicationAdministrationResponse>(StatusCodes.Status200OK);
             // As-required doses have no slot, so they have no schedule id either.
-            medication.MapPost("/{orderId:Guid}/prn-administrations", RecordPrnAdministration).RequireAuthorization("Admin_Or_Carer");
+            medication.MapPost("/{orderId:Guid}/prn-administrations", RecordPrnAdministration).RequireAuthorization("Admin_Or_Carer")
+                .Produces<MedicationAdministrationResponse>(StatusCodes.Status200OK);
         }
 
         public static async Task<IResult> CreateMedicationOrder(

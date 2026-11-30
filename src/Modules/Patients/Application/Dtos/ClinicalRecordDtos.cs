@@ -8,6 +8,15 @@ public sealed record RecordAllergyRequest(string Substance, string? Reaction, st
 
 public sealed record RemoveAllergyRequest(string Reason);
 
+// What the routes that record something answer with: the id it was given.
+public sealed record AllergyRecordedResponse(Guid AllergyId);
+
+public sealed record AbsenceStartedResponse(Guid AbsenceId);
+
+public sealed record WeightRecordedResponse(Guid WeightId);
+
+public sealed record AttorneyRecordedResponse(Guid AttorneyId);
+
 public sealed record AllergyResponse(Guid Id, string Substance, string? Reaction, AllergySeverity Severity,
     DateTime RecordedAt, Guid RecordedByStaffId, DateTime? RemovedAt, string? RemovalReason);
 

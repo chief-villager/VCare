@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VCare.Modules.CarePlans.Domain.Entities;
 using VCare.SharedKernel.Abstractions;
+using VCare.SharedKernel.Persistence;
 
 namespace VCare.Modules.CarePlans.Infrastructure.Persistence.Configurations;
 
@@ -39,6 +40,7 @@ internal sealed class CarePlanVersionConfiguration : IEntityTypeConfiguration<Ca
         builder.ToTable("CarePlanVersions", CarePlanDbContext.Schema);
         builder.HasKey(v => v.Id);
         builder.Property(v => v.Id).ValueGeneratedNever();
+        builder.Property(v => v.EditedAt).HasConversion(UtcDateTime.Converter);
         builder.Property(v => v.Goal).IsRequired();
         builder.Property(v => v.Diagnoses).IsRequired();
         builder.HasIndex(v => new { v.CarePlanId, v.Number }).IsUnique();

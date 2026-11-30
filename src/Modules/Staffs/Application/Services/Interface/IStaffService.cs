@@ -13,19 +13,34 @@ namespace Staffs.Application.Services.Interface
     {
         Task<Result<string>> UploadProfileImageForStaffAsync(StaffId staffId, IFormFile formFile, CancellationToken cancellationToken);
         Task<Result<string>> UploadStaffDocumentAsync(StaffId staffId, IFormFile formFile,string fileName, CancellationToken cancellationToken);
+        Task<Result<(Stream Content, string ContentType)>> GetProfileImageAsync(StaffId staffId, CancellationToken cancellationToken);
+        Task<Result<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken);
         Task<Result<(Stream Content, string ContentType)>> GetStaffDocumentsAsync(StaffId staffId, string key, CancellationToken cancellationToken);
+        /// <summary>Everyone in the caller's care home, deactivated staff included, without contact details.</summary>
+        Task<IReadOnlyList<StaffListItem>> ListStaffAsync(CancellationToken cancellationToken);
         Task<Result<StaffResponse>> GetStaffByIdAsync(StaffId id, CancellationToken cancellationToken);
+
+        /// <summary>
+        /// Adds staff to the caller's care home. With a password, they verify their
+        /// email before signing in. Without one, they are invited by email to choose
+        /// their own, which needs Hosting:AcceptInvitePageUrl.
+        /// </summary>
         Task<Result<CreateStaffResponse>> CreateStaffAsync(CreateStaffRequest staffRequest, CancellationToken cancellationToken);
 
         /// <summary>
         /// Creates staff in a care home named explicitly rather than taken from the
         /// caller's token. Registering a care home needs this: the caller creating
-        /// the first admin has no care home of their own yet.
+        /// the first admin has no care home of their own yet. A password is required,
+        /// as there is nobody yet who could have invited them.
         /// </summary>
         Task<Result<CreateStaffResponse>> CreateStaffForCareHomeAsync(Guid careHomeId, CreateStaffRequest staffRequest, CancellationToken cancellationToken);
 
-        /// <summary>Checks these staff details could be created, writing nothing.</summary>
+        /// <summary>Checks these staff details could be created by <see cref="CreateStaffForCareHomeAsync"/>,
+        /// password included, writing nothing.</summary>
         Task<Result> ValidateNewStaffAsync(CreateStaffRequest staffRequest);
+
+        /// <summary>An invited member of staff chooses their password with the token from their invitation.</summary>
+        Task<Result> AcceptInvitationAsync(string email, string token, string password);
         Task<Result> UpdateStaffAsync(StaffId staffId, UpdateStaffRequest staff, CancellationToken cancellationToken);
 
         /// <summary>For a staff member who leaves or is suspended: they cannot sign in, and every session ends.</summary>

@@ -27,7 +27,12 @@ public class StaffDocumentTests
         public void Update(Staff s) { }
         public Task<int> SaveChangesAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
         public Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default) => Task.FromResult(0);
+        public Task<IReadOnlyList<Staff>> ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken = default) =>
+            throw new NotSupportedException();
+
         public Task<int> CountActiveAdminsAsync(CancellationToken cancellationToken = default) => Task.FromResult(1);
+        public Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default) =>
+            Task.FromResult<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>>([]);
         public Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default) =>
             Task.FromResult(staffId == staff.Id
                 && (staff.ProfilePictureUrl == storageKey || staff.GetDocuments().Any(d => d.StorageKeyName == storageKey)));
@@ -43,6 +48,8 @@ public class StaffDocumentTests
         public Task<Result> ValidateNewUserAsync(string username, string email, string password, string roleName) => throw new NotSupportedException();
         public Task<Result> LogoutAsync(string refreshToken, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result<string>> GenerateEmailVerificationLinkAsync(string email) => throw new NotSupportedException();
+        public Task<Result<string>> GenerateInvitationLinkAsync(string email) => throw new NotSupportedException();
+        public Task<Result> AcceptInvitationAsync(string email, string token, string password) => throw new NotSupportedException();
         public Task<bool> NeedsEmailVerificationAsync(string email) => throw new NotSupportedException();
         public Task<Result> VerifyEmailAsync(string email, string token) => throw new NotSupportedException();
         public Task<Result<string?>> GetPasswordResetcode(string email) => throw new NotSupportedException();
@@ -57,6 +64,7 @@ public class StaffDocumentTests
     {
         public Task<Result> SendEmailVerificationLinkAsync(string email, string userName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
         public Task<Result> SendPasswordResetLinkAsync(string email, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
+        public Task<Result> SendInvitationAsync(string email, string firstName, string userName, string url, CancellationToken cancellationToken) => throw new NotSupportedException();
     }
 
     private sealed class FakeCurrentUser : ICurrentUser
@@ -91,7 +99,7 @@ public class StaffDocumentTests
         var bucket = new Bucket();
         var service = new StaffService(new FakeStaff(staff), new NoAuth(), new FakeCurrentUser(), bucket,
             Options.Create(new StorageEntity { BaseUrl = "https://example.invalid", BucketName = "vcare" }),
-            new NoEmail(), NullLogger<StaffService>.Instance);
+            new NoEmail(), Options.Create(new Hosting()), NullLogger<StaffService>.Instance);
         return (service, bucket, staff);
     }
 

@@ -28,6 +28,14 @@ namespace Staffs.Infrastructure.Repositories
             return await dbContext.Staffs.FirstOrDefaultAsync(s => s.Email == email, cancellationToken);
         }
 
+        async Task<IReadOnlyList<Staff>> IStaffRepository.ListAsync(CareHomeId careHomeId, CancellationToken cancellationToken)
+        {
+            return await dbContext.Staffs.AsNoTracking()
+                .Where(s => s.CareHomeId == careHomeId)
+                .OrderBy(s => s.LastName).ThenBy(s => s.FirstName)
+                .ToListAsync(cancellationToken);
+        }
+
         void IStaffRepository.Update(Staff staff)
         {
             dbContext.Staffs.Update(staff);
@@ -44,6 +52,17 @@ namespace Staffs.Infrastructure.Repositories
         public async Task<int> CommitandSaveAsync(CancellationToken cancellationToken = default)
         {
             return await dbContext.CommitandSaveAsync(cancellationToken);
+        }
+
+        public async Task<IReadOnlyList<VCare.SharedKernel.Domain.DocumentListItem>> ListDocumentsAsync(StaffId staffId, CancellationToken cancellationToken = default)
+        {
+            return await dbContext.Staffs
+                .AsNoTracking()
+                .Where(s => s.Id == staffId)
+                .SelectMany(s => s.StaffDocuments)
+                .OrderBy(d => d.FileName)
+                .Select(d => new VCare.SharedKernel.Domain.DocumentListItem(d.StorageKeyName, d.FileName))
+                .ToListAsync(cancellationToken);
         }
 
         public async Task<bool> OwnsStorageKeyAsync(StaffId staffId, string storageKey, CancellationToken cancellationToken = default)

@@ -4,6 +4,7 @@ using src.Modules.CareHomes.Presentation;
 using Staffs.Domain.Entity;
 using Staffs.Presentation;
 using Staffs.Infrastructure;
+using VCare.Api.Contract;
 using VCare.Api.Endpoints;
 using VCare.Api.Services;
 using Medications;
@@ -18,6 +19,7 @@ using VCare.SharedKernel.Services;
 using Notifications;
 using Scalar.AspNetCore;
 using CarePlans.Presentation;
+using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.Extensions.Options;
 using Amazon;
@@ -42,6 +44,7 @@ if (!builder.Environment.IsDevelopment())
 // An unhandled exception becomes a plain problem+json 500. Without this the
 // default response in Production is an empty 500, and in Development a stack trace.
 builder.Services.AddProblemDetails();
+builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.Converters.Add(new JsonStringEnumConverter()));
 
 // Traces: a span for each request, each outgoing HTTP call (S3) and each SQL
 // command, plus VCare's own (VCare.*, such as the missed-dose job), so one slow or
@@ -67,14 +70,23 @@ builder.Services.AddOpenTelemetry()
 builder.Services.AddHealthChecks()
     .AddCheck<DatabaseHealthCheck>("database", tags: ["ready"]);
 
-// Built-in OpenAPI document generation (ASP.NET Core 10).
-builder.Services.AddOpenApi();
+// Built-in OpenAPI document generation (ASP.NET Core 10). Every operation also
+// declares its errors as problem details, so the generated client types them.
+builder.Services.AddOpenApi(options => options.AddDocumentTransformer<ProblemDetailsResponses>());
 var jwt = builder.Configuration.GetSection("Jwt");
 builder.Services.AddOptions<JwtSettings>().Bind(jwt).
             ValidateOnStart().ValidateDataAnnotations();
 var hosting = builder.Configuration.GetSection("Hosting");
-builder.Services.AddOptions<Hosting>().Bind(hosting).
-            ValidateOnStart().ValidateDataAnnotations();
+builder.Services.AddOptions<Hosting>().Bind(hosting)
+            // The page URLs are optional, and a setting written with no value
+            // (Hosting__AcceptInvitePageUrl=) means unset, not an invalid URL.
+            // Post-configuration runs before validation.
+            .PostConfigure(h =>
+            {
+                if (string.IsNullOrWhiteSpace(h.VerifyEmailPageUrl)) h.VerifyEmailPageUrl = null;
+                if (string.IsNullOrWhiteSpace(h.AcceptInvitePageUrl)) h.AcceptInvitePageUrl = null;
+            })
+            .ValidateOnStart().ValidateDataAnnotations();
 
 // The caller's identity + care home, resolved from the JWT per request.
 builder.Services.AddHttpContextAccessor();
@@ -160,6 +172,7 @@ app.AddCareHomeEndpoint();
 app.AddCarePlanEndpoint();
 app.AddCareHomeRegistrationEndpoint();
 app.AddAuditEndpoints();
+app.AddMeEndpoints();
 
 // The fallback policy requires a signed-in caller everywhere, which also covered
 // the API description: a developer had to have a token to read how to get one.

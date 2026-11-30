@@ -188,7 +188,9 @@ namespace Staffs.Application.Services
             return await refreshTokenService.RevokeFamilyAsync(refreshToken, cancellationToken);
         }
 
-        // The link points at the GET /api/auth/verify-email endpoint.
+        // The link opens the app's page, which calls GET /api/auth/verify-email, so
+        // the person sees the app rather than a raw API reply. Without the page it
+        // points at that endpoint itself.
         public async Task<Result<string>> GenerateEmailVerificationLinkAsync(string email)
         {
             var user = await userManager.FindByEmailAsync(email);
@@ -197,8 +199,68 @@ namespace Staffs.Application.Services
                 return Result.Failure<string>(StaffErrors.InvalidVerificationLink);
             }
             var token = await userManager.GenerateEmailConfirmationTokenAsync(user);
-            var link = $"{options.Value.BaseUrl}/api/auth/verify-email?email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
-            return Result.Success(link);
+            var page = options.Value.VerifyEmailPageUrl;
+            return Result.Success(PageLink(
+                string.IsNullOrWhiteSpace(page) ? $"{options.Value.BaseUrl}/api/auth/verify-email" : page, email, token));
+        }
+
+        // A password reset token: setting the password changes the security stamp,
+        // which kills the token, so the link works once. Deactivation changes the
+        // stamp too, which kills an invitation nobody has used yet.
+        public async Task<Result<string>> GenerateInvitationLinkAsync(string email)
+        {
+            var page = options.Value.AcceptInvitePageUrl;
+            if (string.IsNullOrWhiteSpace(page))
+            {
+                return Result.Failure<string>(StaffErrors.InvitationsNotConfigured);
+            }
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null)
+            {
+                return Result.Failure<string>(StaffErrors.NotFound);
+            }
+            var token = await userManager.GeneratePasswordResetTokenAsync(user);
+            return Result.Success(PageLink(page, email, token));
+        }
+
+        public async Task<Result> AcceptInvitationAsync(string email, string token, string password)
+        {
+            // The stamp already kills a deactivated person's invitation; this says so
+            // outright, whatever else may one day issue a token.
+            var user = await userManager.FindByEmailAsync(email);
+            if (user == null || user.DeactivatedAt is not null)
+            {
+                return Result.Failure(StaffErrors.InvalidInvitation);
+            }
+            var result = await userManager.ResetPasswordAsync(user, token, password);
+            if (!result.Succeeded)
+            {
+                // A password the policy refuses leaves the token unused, so they can try another.
+                return Result.Failure(result.Errors.Any(e => e.Code == "InvalidToken")
+                    ? StaffErrors.InvalidInvitation
+                    : Error.Validation("Auth.PasswordRejected", Describe(result)));
+            }
+
+            // Only someone who received the email has the token, so the address is theirs.
+            user.EmailConfirmed = true;
+            var confirmed = await userManager.UpdateAsync(user);
+            if (!confirmed.Succeeded)
+            {
+                return Result.Failure(Describe(confirmed));
+            }
+
+            // The token is the same kind a password reset sends, so this ends any
+            // sessions just as a reset does.
+            await refreshTokenService.RevokeAllForStaffAsync(new StaffId(user.Id), CancellationToken.None);
+            return Result.Success();
+        }
+
+        // The app's page reads email and token off the query string and posts them
+        // back with whatever the person types.
+        private static string PageLink(string page, string email, string token)
+        {
+            var separator = page.Contains('?') ? '&' : '?';
+            return $"{page}{separator}email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
         }
 
         public async Task<bool> NeedsEmailVerificationAsync(string email)
@@ -242,10 +304,7 @@ namespace Staffs.Application.Services
             var token = await userManager.GeneratePasswordResetTokenAsync(user);
             // Points at the front-end page, not the API: following a link can't
             // supply the new password, so the page collects it and posts it on.
-            var page = options.Value.ResetPasswordPageUrl;
-            var separator = page.Contains('?') ? '&' : '?';
-            var callbackurl = $"{page}{separator}email={Uri.EscapeDataString(email)}&token={Uri.EscapeDataString(token)}";
-            return Result.Success<string?>(callbackurl);
+            return Result.Success<string?>(PageLink(options.Value.ResetPasswordPageUrl, email, token));
         }
 
          public async Task<Result<bool>> ResetPasswordAsync(string password, string email, string token)

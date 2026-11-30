@@ -2,6 +2,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
 using VCare.Modules.Visitation.Domain.Entities;
 using VCare.SharedKernel.Abstractions;
+using VCare.SharedKernel.Persistence;
 using Visitation.Domain.Entities;
 
 namespace VCare.Modules.Visitation.Infrastructure.Persistence.Configurations;
@@ -17,6 +18,10 @@ internal sealed class VisitRecordConfiguration : IEntityTypeConfiguration<VisitR
         // visit for an existing row, and check-in fails with an UPDATE of nothing.
         builder.Property(v => v.Id).ValueGeneratedNever();
         builder.HasIndex(v => v.StaffId);
+
+        // UTC instants: read back marked UTC so they are sent with a Z.
+        builder.Property(v => v.CheckedInAt).HasConversion(UtcDateTime.Converter);
+        builder.Property(v => v.CheckedOutAt).HasConversion(UtcDateTime.NullableConverter);
 
         // Stored as the name, so a reordered enum cannot silently reinterpret
         // rows that are already in the table.

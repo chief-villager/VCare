@@ -1,0 +1,10 @@
+$kind: http-request
+name: /api/patient/:patientId/profile-image
+url: "{{baseUrl}}/api/patient/:patientId/profile-image"
+method: GET
+description: >-
+  The resident's photo, with Cache-Control private for five minutes. 404 Patients.NoPhoto if there is none; the list and the resident say whether there is one in hasPhoto.
+pathVariables:
+  patientId: d2d0e4fb-b6fd-bde9-e96c-63e0da48a963
+settings: {}
+order: 3000

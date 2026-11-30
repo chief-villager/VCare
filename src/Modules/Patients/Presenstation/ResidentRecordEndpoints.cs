@@ -15,31 +15,47 @@ namespace Patients.Presenstation
 
             // Any carer can record an allergy they are told about: a missing allergy
             // is the dangerous mistake. Removing one is for an admin.
-            patient.MapGet("/allergies", GetAllergies).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/allergies", RecordAllergy).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/allergies/none", RecordNoKnownAllergies).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/allergies/{allergyId:Guid}/remove", RemoveAllergy).RequireAuthorization("Admin_Role");
+            patient.MapGet("/allergies", GetAllergies).RequireAuthorization("Admin_Or_Carer")
+                .Produces<AllergiesResponse>(StatusCodes.Status200OK);
+            patient.MapPost("/allergies", RecordAllergy).RequireAuthorization("Admin_Or_Carer")
+                .Produces<AllergyRecordedResponse>(StatusCodes.Status200OK);
+            patient.MapPost("/allergies/none", RecordNoKnownAllergies).RequireAuthorization("Admin_Or_Carer")
+                .Produces(StatusCodes.Status204NoContent);
+            patient.MapPost("/allergies/{allergyId:Guid}/remove", RemoveAllergy).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
 
             // In hospital or on leave: doses due meanwhile are not counted as missed.
-            patient.MapGet("/absences", GetAbsences).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/absences", StartAbsence).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/absences/end", EndAbsence).RequireAuthorization("Admin_Or_Carer");
+            patient.MapGet("/absences", GetAbsences).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<AbsenceResponse>>(StatusCodes.Status200OK);
+            patient.MapPost("/absences", StartAbsence).RequireAuthorization("Admin_Or_Carer")
+                .Produces<AbsenceStartedResponse>(StatusCodes.Status200OK);
+            patient.MapPost("/absences/end", EndAbsence).RequireAuthorization("Admin_Or_Carer")
+                .Produces(StatusCodes.Status204NoContent);
 
             // Admission details: NHS number, GP, room, admission date. Each call sets all of them.
-            patient.MapPut("/care-details", UpdateCareDetails).RequireAuthorization("Admin_Role");
+            patient.MapPut("/care-details", UpdateCareDetails).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
 
-            patient.MapGet("/weights", GetWeights).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/weights", RecordWeight).RequireAuthorization("Admin_Or_Carer");
+            patient.MapGet("/weights", GetWeights).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<WeightResponse>>(StatusCodes.Status200OK);
+            patient.MapPost("/weights", RecordWeight).RequireAuthorization("Admin_Or_Carer")
+                .Produces<WeightRecordedResponse>(StatusCodes.Status200OK);
 
             // Leaving the home ends the residency: Medications expects no dose after it.
-            patient.MapPost("/discharge", Discharge).RequireAuthorization("Admin_Role");
-            patient.MapPost("/death", RecordDeath).RequireAuthorization("Admin_Role");
-            patient.MapPost("/readmit", Readmit).RequireAuthorization("Admin_Role");
+            patient.MapPost("/discharge", Discharge).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
+            patient.MapPost("/death", RecordDeath).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
+            patient.MapPost("/readmit", Readmit).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
 
             // Lasting powers of attorney: who may decide for the resident, not who to call.
-            patient.MapGet("/attorneys", GetAttorneys).RequireAuthorization("Admin_Or_Carer");
-            patient.MapPost("/attorneys", RecordAttorney).RequireAuthorization("Admin_Role");
-            patient.MapPost("/attorneys/{attorneyId:Guid}/remove", RemoveAttorney).RequireAuthorization("Admin_Role");
+            patient.MapGet("/attorneys", GetAttorneys).RequireAuthorization("Admin_Or_Carer")
+                .Produces<IReadOnlyList<AttorneyResponse>>(StatusCodes.Status200OK);
+            patient.MapPost("/attorneys", RecordAttorney).RequireAuthorization("Admin_Role")
+                .Produces<AttorneyRecordedResponse>(StatusCodes.Status200OK);
+            patient.MapPost("/attorneys/{attorneyId:Guid}/remove", RemoveAttorney).RequireAuthorization("Admin_Role")
+                .Produces(StatusCodes.Status204NoContent);
         }
 
         private static async Task<IResult> UpdateCareDetails(Guid patientId, UpdateCareDetailsRequest request,
@@ -56,7 +72,7 @@ namespace Patients.Presenstation
             ResidentRecordService records, CancellationToken token)
         {
             var result = await records.RecordWeightAsync(patientId, request, token);
-            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { WeightId = result.Value });
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new WeightRecordedResponse(result.Value));
         }
 
         private static async Task<IResult> Discharge(Guid patientId, DischargeRequest request,
@@ -81,7 +97,7 @@ namespace Patients.Presenstation
             ResidentRecordService records, CancellationToken token)
         {
             var result = await records.RecordAttorneyAsync(patientId, request, token);
-            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { AttorneyId = result.Value });
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new AttorneyRecordedResponse(result.Value));
         }
 
         private static async Task<IResult> RemoveAttorney(Guid patientId, Guid attorneyId, RemoveAttorneyRequest request,
@@ -100,7 +116,7 @@ namespace Patients.Presenstation
             ResidentRecordService records, CancellationToken token)
         {
             var result = await records.RecordAllergyAsync(patientId, request, token);
-            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { AllergyId = result.Value });
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new AllergyRecordedResponse(result.Value));
         }
 
         private static async Task<IResult> RecordNoKnownAllergies(Guid patientId, ResidentRecordService records, CancellationToken token)
@@ -126,7 +142,7 @@ namespace Patients.Presenstation
             ResidentRecordService records, CancellationToken token)
         {
             var result = await records.StartAbsenceAsync(patientId, request, token);
-            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new { AbsenceId = result.Value });
+            return result.IsFailure ? result.ToProblem() : TypedResults.Ok(new AbsenceStartedResponse(result.Value));
         }
 
         private static async Task<IResult> EndAbsence(Guid patientId, EndAbsenceRequest request,
