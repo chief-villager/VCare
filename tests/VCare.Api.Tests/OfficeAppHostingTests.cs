@@ -1,4 +1,6 @@
 using System.Net;
+using System.Net.Http.Json;
+using System.Text.Json;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Xunit;
@@ -54,6 +56,34 @@ public sealed class OfficeAppHostingTests(OfficeAppFactory factory) : IClassFixt
 
         Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
         Assert.NotEqual("text/html", response.Content.Headers.ContentType?.MediaType);
+    }
+
+    // The web app's refresh and sign-out are POSTs with no body, so no Content-Type. Routing
+    // sends a request with none to an endpoint that takes any content type when one shares
+    // the route, so a fallback for every method would answer them instead of the API.
+    [Fact]
+    public async Task A_refresh_with_no_body_reaches_the_api()
+    {
+        var response = await Client.SendAsync(WebPost("/api/auth/refresh"));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        var problem = await response.Content.ReadFromJsonAsync<JsonElement>();
+        Assert.Equal("Auth.NoRefreshToken", problem.GetProperty("code").GetString());
+    }
+
+    [Fact]
+    public async Task A_sign_out_with_no_body_reaches_the_api()
+    {
+        var response = await Client.SendAsync(WebPost("/api/auth/logout"));
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+    }
+
+    private static HttpRequestMessage WebPost(string path)
+    {
+        var request = new HttpRequestMessage(HttpMethod.Post, path);
+        request.Headers.Add("X-VCare-Client", "web");
+        return request;
     }
 
     [Fact]

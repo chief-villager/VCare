@@ -199,7 +199,8 @@ headers, so the sign-in rate limits see each client's address rather than the pr
 
 The image also builds the office web app (`clients/web`) and the API serves it from `wwwroot`,
 at the same address as the API. `/api/*`, `/health/*`, `/openapi/*` and `/scalar/*` stay the API;
-any other path gets the app. With no `wwwroot` (local API development) the API serves no app.
+a GET for any other path gets the app. With no `wwwroot` (local API development) the API serves no
+app.
 
 ### Front ends
 

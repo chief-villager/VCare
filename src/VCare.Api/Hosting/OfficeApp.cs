@@ -56,10 +56,17 @@ public static class OfficeApp
         return app;
     }
 
+    // A browser asks for a page with GET (or HEAD). A fallback for every method would share
+    // the route of each POST, and routing sends a request with no Content-Type (a POST with
+    // no body, such as the web app's refresh) to an endpoint that takes any content type
+    // rather than to one that takes JSON: the API would answer 404 on its own routes.
+    private static readonly HttpMethodMetadata PageRequests = new([HttpMethods.Get, HttpMethods.Head]);
+
     /// <summary>
     /// Sends any other path (a deep link such as <c>/residents/3f1c</c>) to the app's
     /// <c>index.html</c>. Call after every other <c>Map…</c>. A path under the API's own
-    /// prefixes is an anonymous 404 instead: it is never the app, and no HTML.
+    /// prefixes is an anonymous 404 instead: it is never the app, and no HTML. Both are for
+    /// GET and HEAD only; any other method answers as it would with no app.
     /// </summary>
     public static WebApplication MapOfficeAppFallback(this WebApplication app)
     {
@@ -69,11 +76,13 @@ public static class OfficeApp
         // fallback policy and answer 401 instead of 404.
         app.MapFallback("/{area:regex(^(" + ApiAreas + ")$)}/{**rest}",
                 () => Results.NotFound())
+            .WithMetadata(PageRequests)
             .AllowAnonymous()
             .ExcludeFromDescription();
 
         app.MapFallbackToFile("{**path:regex(^(?!(" + ApiAreas + ")(/|$)).*$)}",
                 IndexFile, new StaticFileOptions { OnPrepareResponse = SetCacheControl })
+            .WithMetadata(PageRequests)
             .AllowAnonymous()
             .ExcludeFromDescription();
         return app;
