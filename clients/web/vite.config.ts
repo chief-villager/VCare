@@ -11,7 +11,14 @@ const toApi = { target: apiOrigin, secure: false };
 export default defineConfig({
   plugins: [
     // Before react(): it writes src/routeTree.gen.ts from src/routes and splits each route's code.
-    tanstackRouter({ target: "react", autoCodeSplitting: true, quoteStyle: "double", semicolons: true }),
+    // A page's tests sit beside it, and aren't pages.
+    tanstackRouter({
+      target: "react",
+      autoCodeSplitting: true,
+      quoteStyle: "double",
+      semicolons: true,
+      routeFileIgnorePattern: "\\.test\\.tsx?$",
+    }),
     react(),
     tailwindcss(),
   ],

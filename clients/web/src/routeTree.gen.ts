@@ -14,7 +14,11 @@ import { Route as SignedOutRouteImport } from "./routes/_signedOut";
 import { Route as CarerAppRouteImport } from "./routes/carer-app";
 import { Route as AppIndexRouteImport } from "./routes/_app/index";
 import { Route as AppSettingsRouteImport } from "./routes/_app/settings";
+import { Route as SignedOutAcceptInviteRouteImport } from "./routes/_signedOut/accept-invite";
+import { Route as SignedOutForgotPasswordRouteImport } from "./routes/_signedOut/forgot-password";
+import { Route as SignedOutResetPasswordRouteImport } from "./routes/_signedOut/reset-password";
 import { Route as SignedOutSignInRouteImport } from "./routes/_signedOut/sign-in";
+import { Route as SignedOutVerifyEmailRouteImport } from "./routes/_signedOut/verify-email";
 
 const AppRoute = AppRouteImport.update({
   id: "/_app",
@@ -39,9 +43,29 @@ const AppSettingsRoute = AppSettingsRouteImport.update({
   path: "/settings",
   getParentRoute: () => AppRoute,
 } as any);
+const SignedOutAcceptInviteRoute = SignedOutAcceptInviteRouteImport.update({
+  id: "/accept-invite",
+  path: "/accept-invite",
+  getParentRoute: () => SignedOutRoute,
+} as any);
+const SignedOutForgotPasswordRoute = SignedOutForgotPasswordRouteImport.update({
+  id: "/forgot-password",
+  path: "/forgot-password",
+  getParentRoute: () => SignedOutRoute,
+} as any);
+const SignedOutResetPasswordRoute = SignedOutResetPasswordRouteImport.update({
+  id: "/reset-password",
+  path: "/reset-password",
+  getParentRoute: () => SignedOutRoute,
+} as any);
 const SignedOutSignInRoute = SignedOutSignInRouteImport.update({
   id: "/sign-in",
   path: "/sign-in",
+  getParentRoute: () => SignedOutRoute,
+} as any);
+const SignedOutVerifyEmailRoute = SignedOutVerifyEmailRouteImport.update({
+  id: "/verify-email",
+  path: "/verify-email",
   getParentRoute: () => SignedOutRoute,
 } as any);
 
@@ -49,13 +73,21 @@ export interface FileRoutesByFullPath {
   "/": typeof AppIndexRoute;
   "/carer-app": typeof CarerAppRoute;
   "/settings": typeof AppSettingsRoute;
+  "/accept-invite": typeof SignedOutAcceptInviteRoute;
+  "/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/reset-password": typeof SignedOutResetPasswordRoute;
   "/sign-in": typeof SignedOutSignInRoute;
+  "/verify-email": typeof SignedOutVerifyEmailRoute;
 }
 export interface FileRoutesByTo {
   "/": typeof AppIndexRoute;
   "/carer-app": typeof CarerAppRoute;
   "/settings": typeof AppSettingsRoute;
+  "/accept-invite": typeof SignedOutAcceptInviteRoute;
+  "/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/reset-password": typeof SignedOutResetPasswordRoute;
   "/sign-in": typeof SignedOutSignInRoute;
+  "/verify-email": typeof SignedOutVerifyEmailRoute;
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport;
@@ -63,21 +95,45 @@ export interface FileRoutesById {
   "/_signedOut": typeof SignedOutRouteWithChildren;
   "/carer-app": typeof CarerAppRoute;
   "/_app/settings": typeof AppSettingsRoute;
+  "/_signedOut/accept-invite": typeof SignedOutAcceptInviteRoute;
+  "/_signedOut/forgot-password": typeof SignedOutForgotPasswordRoute;
+  "/_signedOut/reset-password": typeof SignedOutResetPasswordRoute;
   "/_signedOut/sign-in": typeof SignedOutSignInRoute;
+  "/_signedOut/verify-email": typeof SignedOutVerifyEmailRoute;
   "/_app/": typeof AppIndexRoute;
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath;
-  fullPaths: "/" | "/carer-app" | "/settings" | "/sign-in";
+  fullPaths:
+    | "/"
+    | "/carer-app"
+    | "/settings"
+    | "/accept-invite"
+    | "/forgot-password"
+    | "/reset-password"
+    | "/sign-in"
+    | "/verify-email";
   fileRoutesByTo: FileRoutesByTo;
-  to: "/" | "/carer-app" | "/settings" | "/sign-in";
+  to:
+    | "/"
+    | "/carer-app"
+    | "/settings"
+    | "/accept-invite"
+    | "/forgot-password"
+    | "/reset-password"
+    | "/sign-in"
+    | "/verify-email";
   id:
     | "__root__"
     | "/_app"
     | "/_signedOut"
     | "/carer-app"
     | "/_app/settings"
+    | "/_signedOut/accept-invite"
+    | "/_signedOut/forgot-password"
+    | "/_signedOut/reset-password"
     | "/_signedOut/sign-in"
+    | "/_signedOut/verify-email"
     | "/_app/";
   fileRoutesById: FileRoutesById;
 }
@@ -124,11 +180,39 @@ declare module "@tanstack/react-router" {
       preLoaderRoute: typeof AppSettingsRouteImport;
       parentRoute: typeof AppRoute;
     };
+    "/_signedOut/accept-invite": {
+      id: "/_signedOut/accept-invite";
+      path: "/accept-invite";
+      fullPath: "/accept-invite";
+      preLoaderRoute: typeof SignedOutAcceptInviteRouteImport;
+      parentRoute: typeof SignedOutRoute;
+    };
+    "/_signedOut/forgot-password": {
+      id: "/_signedOut/forgot-password";
+      path: "/forgot-password";
+      fullPath: "/forgot-password";
+      preLoaderRoute: typeof SignedOutForgotPasswordRouteImport;
+      parentRoute: typeof SignedOutRoute;
+    };
+    "/_signedOut/reset-password": {
+      id: "/_signedOut/reset-password";
+      path: "/reset-password";
+      fullPath: "/reset-password";
+      preLoaderRoute: typeof SignedOutResetPasswordRouteImport;
+      parentRoute: typeof SignedOutRoute;
+    };
     "/_signedOut/sign-in": {
       id: "/_signedOut/sign-in";
       path: "/sign-in";
       fullPath: "/sign-in";
       preLoaderRoute: typeof SignedOutSignInRouteImport;
+      parentRoute: typeof SignedOutRoute;
+    };
+    "/_signedOut/verify-email": {
+      id: "/_signedOut/verify-email";
+      path: "/verify-email";
+      fullPath: "/verify-email";
+      preLoaderRoute: typeof SignedOutVerifyEmailRouteImport;
       parentRoute: typeof SignedOutRoute;
     };
   }
@@ -147,11 +231,19 @@ const AppRouteChildren: AppRouteChildren = {
 const AppRouteWithChildren = AppRoute._addFileChildren(AppRouteChildren);
 
 interface SignedOutRouteChildren {
+  SignedOutAcceptInviteRoute: typeof SignedOutAcceptInviteRoute;
+  SignedOutForgotPasswordRoute: typeof SignedOutForgotPasswordRoute;
+  SignedOutResetPasswordRoute: typeof SignedOutResetPasswordRoute;
   SignedOutSignInRoute: typeof SignedOutSignInRoute;
+  SignedOutVerifyEmailRoute: typeof SignedOutVerifyEmailRoute;
 }
 
 const SignedOutRouteChildren: SignedOutRouteChildren = {
+  SignedOutAcceptInviteRoute: SignedOutAcceptInviteRoute,
+  SignedOutForgotPasswordRoute: SignedOutForgotPasswordRoute,
+  SignedOutResetPasswordRoute: SignedOutResetPasswordRoute,
   SignedOutSignInRoute: SignedOutSignInRoute,
+  SignedOutVerifyEmailRoute: SignedOutVerifyEmailRoute,
 };
 
 const SignedOutRouteWithChildren = SignedOutRoute._addFileChildren(
