@@ -4,9 +4,24 @@ const instant = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{
 const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const wallClock = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?$/;
 
+/**
+ * Whether this browser can show times in the zone. The API takes any zone .NET can resolve, such
+ * as the Windows ID "GMT Standard Time", which a browser's Intl may not.
+ */
+export function isKnownZone(timeZone: string): boolean {
+  try {
+    new Intl.DateTimeFormat("en-GB", { timeZone });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+// A zone the browser doesn't know is shown in UTC, which is labelled as not recognised, rather
+// than taking the page down with it.
 function format(date: Date, timeZone: string, style: TimeStyle): string {
   const parts = new Intl.DateTimeFormat("en-GB", {
-    timeZone,
+    timeZone: isKnownZone(timeZone) ? timeZone : "UTC",
     hourCycle: "h23",
     day: "numeric",
     month: "numeric",
@@ -41,7 +56,7 @@ export function formatHomeTime(wallClockValue: string, style: TimeStyle): string
   return format(asUtc, "UTC", style);
 }
 
-/** Formats an instant (ending in Z or an offset) in the named IANA zone. */
+/** Formats an instant (ending in Z or an offset) in the named IANA zone, or in UTC for an unknown one. */
 export function formatInstant(utc: string, timeZone: string, style: TimeStyle): string {
   const date = new Date(utc);
   if (!instant.test(utc) || Number.isNaN(date.getTime())) {
@@ -50,14 +65,18 @@ export function formatInstant(utc: string, timeZone: string, style: TimeStyle): 
   return format(date, timeZone, style);
 }
 
-/** The header clock: today's date and the time in the home's zone. */
+/** The header clock: today's date and the time in the home's zone, or in UTC for an unknown one. */
 export function nowInZone(timeZone: string, now: Date = new Date()): { date: string; time: string } {
   return { date: format(now, timeZone, "date"), time: format(now, timeZone, "time") };
 }
 
-/** Names a zone the way a carer would say it: "UK time", "New York time". */
+/**
+ * Names a zone the way a carer would say it: "UK time", "New York time". One the browser doesn't
+ * know is "GMT Standard Time (not recognised)".
+ */
 export function zoneLabel(timeZoneId: string): string {
   if (timeZoneId === "Europe/London") return "UK time";
+  if (!isKnownZone(timeZoneId)) return `${timeZoneId} (not recognised)`;
   const last = timeZoneId.split("/").pop() ?? timeZoneId;
   return `${last.replace(/_/g, " ")} time`;
 }

@@ -2,7 +2,7 @@ import { screen, waitFor, within } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { components } from "@vcare/api";
 import { http, HttpResponse } from "msw";
-import { beforeEach, expect, it } from "vitest";
+import { beforeEach, expect, it, vi } from "vitest";
 import { renderApp } from "../../test/render";
 import { server } from "../../test/setup";
 
@@ -200,4 +200,25 @@ it("asks for a name that has been emptied", async () => {
   await press("Save changes");
   expect(await screen.findByText("Enter the care home's name.")).toBeVisible();
   expect(puts).toEqual([]);
+});
+
+it("still shows the frame and Settings for a home on a zone the browser doesn't know", async () => {
+  // The API takes any zone .NET can resolve, such as this Windows ID, which Intl can't use.
+  home.timeZoneId = "GMT Standard Time";
+  vi.setSystemTime(new Date("2026-07-01T09:42:10Z"));
+  await openSettings();
+  const header = screen.getByRole("banner");
+  expect(within(header).getByText("Rosewood House")).toBeVisible();
+  expect(within(header).getByText("09:42")).toBeVisible(); // UTC, as the zone can't be shown
+  expect(within(header).getByText("GMT Standard Time (not recognised)")).toBeVisible();
+
+  // The field keeps the home's zone, rather than showing another as chosen.
+  expect(screen.getByLabelText("Time zone")).toHaveValue("GMT Standard Time");
+  expect(screen.getByRole("option", { selected: true })).toHaveTextContent(
+    "GMT Standard Time (not recognised)",
+  );
+  await userEvent.type(screen.getByLabelText("Name"), "!");
+  await press("Save changes");
+  expect(await screen.findByText("Settings saved.")).toBeVisible();
+  expect(puts).toEqual([{ name: "Rosewood House!", address: null, email: null }]);
 });

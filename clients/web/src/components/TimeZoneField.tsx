@@ -1,4 +1,4 @@
-import { nowInZone } from "@vcare/domain";
+import { isKnownZone, nowInZone } from "@vcare/domain";
 import { CircleAlert } from "lucide-react";
 import { forwardRef, useId, useMemo, useState, type FocusEventHandler } from "react";
 import { useTranslation } from "react-i18next";
@@ -28,7 +28,11 @@ export const TimeZoneField = forwardRef<HTMLSelectElement, TimeZoneFieldProps>(f
   const id = useId();
   const errorId = `${id}-error`;
   const [search, setSearch] = useState("");
-  const zones = useMemo(allZones, []);
+  const listed = useMemo(allZones, []);
+  // The chosen zone may be one this browser doesn't list, such as a Windows ID the API took. It
+  // stays a choice, or the field would show the first zone as chosen instead.
+  const zones = value === "" || listed.includes(value) ? listed : [...listed, value].sort();
+  const valueKnown = isKnownZone(value);
 
   // Typing "new york" finds America/New_York. The chosen zone always stays in the list.
   const words = search.toLowerCase().replace(/_/g, " ").split(/\s+/).filter(Boolean);
@@ -69,7 +73,9 @@ export const TimeZoneField = forwardRef<HTMLSelectElement, TimeZoneFieldProps>(f
       >
         {shown.map((zone) => (
           <option key={zone} value={zone}>
-            {t("timeZone.option", { zone, time: nowInZone(zone, now).time })}
+            {zone === value && !valueKnown
+              ? t("timeZone.notRecognised", { zone })
+              : t("timeZone.option", { zone, time: nowInZone(zone, now).time })}
           </option>
         ))}
       </select>

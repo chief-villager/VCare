@@ -152,6 +152,7 @@
     "label": "Time zone",
     "search": "Search time zones",
     "option": "{{zone}} ({{time}} now)",
+    "notRecognised": "{{zone}} (not recognised)",
     "required": "Choose a time zone from the list."
   }
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatHomeTime, formatInstant, nowInZone, zoneLabel } from "./time";
+import { formatHomeTime, formatInstant, isKnownZone, nowInZone, zoneLabel } from "./time";
 
 it("runs with the device zone set to Auckland, so no test can pass by using it", () => {
   expect(Intl.DateTimeFormat().resolvedOptions().timeZone).toBe("Pacific/Auckland");
@@ -57,4 +57,27 @@ it("names the zone the way a carer would say it", () => {
   expect(zoneLabel("Europe/London")).toBe("UK time");
   expect(zoneLabel("America/New_York")).toBe("New York time");
   expect(zoneLabel("UTC")).toBe("UTC time");
+});
+
+// The API takes any zone .NET can resolve, such as this Windows ID, which a browser's Intl can't use.
+describe("a zone the browser doesn't know", () => {
+  const windowsId = "GMT Standard Time";
+
+  it("is told apart from the zones it does know", () => {
+    expect(isKnownZone(windowsId)).toBe(false);
+    expect(isKnownZone("Europe/London")).toBe(true);
+    expect(isKnownZone("UTC")).toBe(true);
+  });
+  it("reads the clock in UTC instead of throwing", () => {
+    expect(nowInZone(windowsId, new Date("2026-07-01T09:42:10Z"))).toEqual({
+      date: "1 Jul 2026",
+      time: "09:42",
+    });
+  });
+  it("shows an instant in UTC instead of throwing", () => {
+    expect(formatInstant("2026-07-01T07:30:00Z", windowsId, "dateTime")).toBe("1 Jul 2026, 07:30");
+  });
+  it("is named as not recognised", () => {
+    expect(zoneLabel(windowsId)).toBe("GMT Standard Time (not recognised)");
+  });
 });
