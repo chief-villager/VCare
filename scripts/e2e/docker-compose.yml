@@ -1,0 +1,29 @@
+# What scripts/e2e.sh runs the API against: SQL Server, and Mailpit to catch the email it sends.
+# Every value here is a throwaway test value.
+name: vcare-e2e
+
+services:
+  sqlserver:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    # There is no arm64 image; on Apple silicon Docker emulates it.
+    platform: linux/amd64
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "E2e_Test_Passw0rd!"
+    ports:
+      - "1433:1433"
+    healthcheck:
+      test:
+        - CMD-SHELL
+        - /opt/mssql-tools18/bin/sqlcmd -C -S localhost -U sa -P "$$MSSQL_SA_PASSWORD" -Q "SELECT 1" -b -o /dev/null
+      interval: 2s
+      timeout: 5s
+      retries: 60
+      start_period: 10s
+
+  mailpit:
+    # The image checks its own health.
+    image: axllent/mailpit:v1.34
+    ports:
+      - "1025:1025" # SMTP
+      - "8025:8025" # the web UI and the API the tests read email from

@@ -103,8 +103,9 @@ VCare/
 ├── tests/                          # one test project per module, VCare.Api.Tests, and
 │                                   # VCare.IntegrationTests (SQL Server in Docker)
 ├── scripts/migrations.sh           # runs a dotnet-ef command for every module
+├── scripts/e2e.sh                  # the end-to-end smoke test (see End-to-end tests)
 ├── Dockerfile                      # Linux image of the API
-├── .github/workflows/ci.yml        # build, test, migration check, image build
+├── .github/workflows/ci.yml        # build, test, migration check, image build, front ends, e2e
 └── postman/                        # API collection and OpenAPI spec
 ```
 
@@ -248,6 +249,34 @@ dotnet test
 `tests/VCare.IntegrationTests` starts SQL Server 2022 in Docker (Testcontainers), migrates every
 module through the app, and tests what an in-memory database can't: row-level security, the job
 lock, the audit trail, and tracing of SQL.
+
+### End-to-end tests
+
+`scripts/e2e.sh` checks that the pieces work together: the real API, on SQL Server and sending its
+email to [Mailpit](https://mailpit.axllent.org/), serving the built office app, driven by
+Playwright in Chromium. The tests in `clients/web/e2e` register a care home through the app,
+confirm its email from the link that arrives, sign in and find the home's clock and settings;
+invite a carer, who chooses a password and is sent to the carer app; and check the signed-out
+pages and the signed-in shell with axe.
+
+It needs Docker, the .NET 10 SDK with `dotnet-ef`, Node 22 with the `clients` workspace
+installed, and ports 1433, 1025, 8025 and 8080 free. Install Playwright's Chromium once, then run
+the script from anywhere:
+
+```bash
+cd clients
+corepack pnpm --filter @vcare/web exec playwright install chromium
+cd ..
+scripts/e2e.sh
+```
+
+The script starts SQL Server and Mailpit (`scripts/e2e/docker-compose.yml`), migrates the
+database, builds the app into `src/VCare.Api/wwwroot`, and starts the API on
+`http://localhost:8080` in Production, with every setting a test value from the environment.
+However it ends, it stops the API and removes the containers, their data and the copied app, and
+when it fails it prints the API's log. Arguments go to `playwright test`, such as
+`scripts/e2e.sh --headed`. The report is written to `clients/web/playwright-report`. CI runs the
+same script, and keeps the report when it fails.
 
 ### Tracing
 
