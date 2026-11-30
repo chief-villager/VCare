@@ -41,7 +41,10 @@ beforeEach(() => {
       const body = (await request.json()) as Partial<CareHome>;
       puts.push(body);
       const answer = putAnswer();
-      if (answer.ok) home = { ...home, ...body };
+      if (answer.ok) {
+        const set = Object.fromEntries(Object.entries(body).filter(([, value]) => value !== null));
+        home = { ...home, ...set };
+      }
       return answer;
     }),
   );
@@ -84,7 +87,7 @@ it("sends only the name when only the name changed, and says it is saved", async
   await userEvent.type(screen.getByLabelText("Name"), "  Rosewood Lodge  ");
   await press("Save changes");
   expect(await screen.findByRole("status")).toHaveTextContent("Settings saved.");
-  expect(puts).toEqual([{ name: "Rosewood Lodge" }]);
+  expect(puts).toEqual([{ name: "Rosewood Lodge", address: null, email: null }]);
   expect(screen.getByLabelText("Name")).toHaveValue("Rosewood Lodge");
 });
 
@@ -104,7 +107,7 @@ it("sends only what changed since the last save", async () => {
   await userEvent.type(screen.getByLabelText("Address"), "!");
   await press("Save changes");
   await waitFor(() => expect(puts).toHaveLength(2));
-  expect(puts[1]).toEqual({ address: "1 High Street, Bath!" });
+  expect(puts[1]).toEqual({ name: null, address: "1 High Street, Bath!", email: null });
 });
 
 it("asks for the new clock to be confirmed, then saves it and clears the UTC banner", async () => {
@@ -119,7 +122,7 @@ it("asks for the new clock to be confirmed, then saves it and clears the UTC ban
   expect(puts).toEqual([]);
   await userEvent.click(within(dialog).getByRole("button", { name: "Change the clock" }));
   expect(await screen.findByText("Settings saved.")).toBeVisible();
-  expect(puts).toEqual([{ timeZoneId: "Europe/London" }]);
+  expect(puts).toEqual([{ name: null, address: null, email: null, timeZoneId: "Europe/London" }]);
   await waitFor(() => expect(screen.queryByText("Your home's clock is set to UTC.")).not.toBeInTheDocument());
   expect(screen.getByText("UK time")).toBeVisible();
 });
@@ -139,6 +142,26 @@ it("abandons the whole save when the clock is kept", async () => {
   await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toHaveFocus());
 });
 
+it("puts focus back on Save changes once a confirmed clock change is saved", async () => {
+  await openSettings();
+  await chooseZone("Europe/London");
+  await press("Save changes");
+  await userEvent.click(await screen.findByRole("button", { name: "Change the clock" }));
+  await screen.findByText("Settings saved.");
+  await waitFor(() => expect(screen.getByRole("button", { name: "Save changes" })).toHaveFocus());
+});
+
+it("puts focus on the Time zone field when the confirmed zone is refused", async () => {
+  putAnswer = () =>
+    HttpResponse.json({ status: 400, code: "CareHomes.InvalidTimeZone", title: "Bad zone" }, { status: 400 });
+  await openSettings();
+  await chooseZone("Europe/London");
+  await press("Save changes");
+  await userEvent.click(await screen.findByRole("button", { name: "Change the clock" }));
+  await screen.findByText("Choose a time zone from the list.");
+  await waitFor(() => expect(screen.getByLabelText("Time zone")).toHaveFocus());
+});
+
 it("sends every changed field with a confirmed clock change", async () => {
   await openSettings();
   await userEvent.type(screen.getByLabelText("Email"), "x");
@@ -146,7 +169,9 @@ it("sends every changed field with a confirmed clock change", async () => {
   await press("Save changes");
   await userEvent.click(await screen.findByRole("button", { name: "Change the clock" }));
   await screen.findByText("Settings saved.");
-  expect(puts).toEqual([{ email: "office@rosewood.testx", timeZoneId: "Europe/London" }]);
+  expect(puts).toEqual([
+    { name: null, address: null, email: "office@rosewood.testx", timeZoneId: "Europe/London" },
+  ]);
 });
 
 it("shows a refused time zone on the Time zone field", async () => {

@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toProblem, type ApiProblem, type components } from "@vcare/api";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -81,7 +81,7 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
   const formRef = useRef<HTMLFormElement>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
-  // Only while the request is out: the button stays enabled behind the dialog, so focus can return to it.
+  // Only while the request is out, so the button stays enabled behind the dialog on "Keep".
   const [saving, setSaving] = useState(false);
   // What the person asked for, held while they confirm the new clock.
   const [pending, setPending] = useState<Update | null>(null);
@@ -96,13 +96,31 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
     formState: { errors },
   } = form;
 
+  // After a save that began in the dialog, the button it came from is enabled again: focus it.
+  const refocus = useRef(false);
+  useEffect(() => {
+    if (saving || !refocus.current) return;
+    refocus.current = false;
+    if (form.getFieldState("timeZoneId").error === undefined) {
+      formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+    }
+  }, [saving, form]);
+
   async function save(changes: Update) {
     setProblem(null);
     setSaved(false);
     setSaving(true);
     const refused = await problemOf(
       // The API leaves out fields that are omitted, though its generated type asks for all of them.
-      client.PUT("/api/carehome/me", { body: changes as components["schemas"]["UpdateCareHomeRequest"] }),
+      // An explicit null leaves a field as it is.
+      client.PUT("/api/carehome/me", {
+        body: {
+          name: changes.name ?? null,
+          address: changes.address ?? null,
+          email: changes.email ?? null,
+          timeZoneId: changes.timeZoneId,
+        },
+      }),
     );
     setSaving(false);
     if (refused === null) {
@@ -113,7 +131,7 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
       reset(next);
       setSaved(true);
     } else if (refused.code === "CareHomes.InvalidTimeZone") {
-      setError("timeZoneId", { type: "server", message: messageForProblem(refused) });
+      setError("timeZoneId", { type: "server", message: messageForProblem(refused) }, { shouldFocus: true });
     } else {
       setProblem(messageForProblem(refused));
     }
@@ -190,10 +208,12 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-text/40" />
           <Dialog.Content
-            // The dialog has no trigger to give focus back to, so it goes back to the button pressed.
+            // The dialog has no trigger to give focus back to, so it goes back to the button
+            // pressed. While a save is out the button is disabled, so the effect above does it.
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+              if (!refocus.current)
+                formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
             }}
             className="fixed top-1/2 left-1/2 w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-6 text-text shadow-lg"
           >
@@ -207,7 +227,10 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
                 onClick={() => {
                   const changes = pending;
                   setPending(null);
-                  if (changes !== null) void save(changes);
+                  if (changes !== null) {
+                    refocus.current = true;
+                    void save(changes);
+                  }
                 }}
                 className="rounded-md bg-accent px-4 py-2 font-semibold text-on-accent"
               >
