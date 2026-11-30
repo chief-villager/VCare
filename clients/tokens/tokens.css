@@ -1,0 +1,80 @@
+/* Generated from src/tokens.ts by `pnpm build`. Do not edit by hand. */
+:root {
+  color-scheme: light;
+  --vc-bg: #F7F9FA;
+  --vc-surface: #FFFFFF;
+  --vc-sunk: #EEF2F4;
+  --vc-text: #14212B;
+  --vc-text-muted: #4A5A66;
+  --vc-border: #D5DDE3;
+  --vc-control-border: #6B7A86;
+  --vc-accent: #0B6E69;
+  --vc-accent-soft: #E2F1EF;
+  --vc-on-accent: #FFFFFF;
+  --vc-given: #1F7A3A;
+  --vc-given-bg: #E6F4EA;
+  --vc-due: #7A4F00;
+  --vc-due-bg: #FFF4D6;
+  --vc-missed: #B3261E;
+  --vc-missed-bg: #FCE8E6;
+  --vc-away: #1D5FA8;
+  --vc-away-bg: #E3EEFA;
+  --vc-inactive: #5F6B73;
+  --vc-inactive-bg: #EEF1F3;
+  --vc-banner-bg: #B3261E;
+  --vc-banner-fg: #FFFFFF;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --vc-bg: #0E161C;
+    --vc-surface: #15212A;
+    --vc-sunk: #1A2731;
+    --vc-text: #E6EDF2;
+    --vc-text-muted: #A3B1BC;
+    --vc-border: #2A3A46;
+    --vc-control-border: #7F8E99;
+    --vc-accent: #4FC1B9;
+    --vc-accent-soft: #143331;
+    --vc-on-accent: #0E161C;
+    --vc-given: #7DD69A;
+    --vc-given-bg: #12301C;
+    --vc-due: #F5C566;
+    --vc-due-bg: #3A2C08;
+    --vc-missed: #FF8A80;
+    --vc-missed-bg: #3D1512;
+    --vc-away: #8DB8F2;
+    --vc-away-bg: #10263F;
+    --vc-inactive: #9AA7B0;
+    --vc-inactive-bg: #1C2830;
+    --vc-banner-bg: #8C1D18;
+    --vc-banner-fg: #FFFFFF;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --vc-bg: #0E161C;
+  --vc-surface: #15212A;
+  --vc-sunk: #1A2731;
+  --vc-text: #E6EDF2;
+  --vc-text-muted: #A3B1BC;
+  --vc-border: #2A3A46;
+  --vc-control-border: #7F8E99;
+  --vc-accent: #4FC1B9;
+  --vc-accent-soft: #143331;
+  --vc-on-accent: #0E161C;
+  --vc-given: #7DD69A;
+  --vc-given-bg: #12301C;
+  --vc-due: #F5C566;
+  --vc-due-bg: #3A2C08;
+  --vc-missed: #FF8A80;
+  --vc-missed-bg: #3D1512;
+  --vc-away: #8DB8F2;
+  --vc-away-bg: #10263F;
+  --vc-inactive: #9AA7B0;
+  --vc-inactive-bg: #1C2830;
+  --vc-banner-bg: #8C1D18;
+  --vc-banner-fg: #FFFFFF;
+}

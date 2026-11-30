@@ -20,7 +20,7 @@ export default tseslint.config(
     },
   },
   {
-    files: ["*.config.{js,ts}", "**/*.config.{js,ts}"],
+    files: ["*.config.{js,ts}", "**/*.config.{js,ts}", "**/scripts/*.mjs"],
     ...tseslint.configs.disableTypeChecked,
   },
   {
