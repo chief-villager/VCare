@@ -3,8 +3,8 @@ import userEvent from "@testing-library/user-event";
 import type { components } from "@vcare/api";
 import { http, HttpResponse } from "msw";
 import { StrictMode } from "react";
-import { beforeEach, expect, it, vi } from "vitest";
-import { app, renderApp } from "./test/render";
+import { beforeEach, expect, it, onTestFinished, vi } from "vitest";
+import { app, renderApp, signInAs } from "./test/render";
 import { server } from "./test/setup";
 
 type Me = components["schemas"]["MeResponse"];
@@ -25,15 +25,32 @@ const ada: Me = {
 
 let refreshCalls: number;
 let logoutCalls: number;
+// The session's requests to the API, in the order they were made.
+let requests: string[];
 
-function refreshAnswers(answer: () => Response) {
+function refreshAnswers(answer: () => Response | Promise<Response>) {
   server.use(
     http.post("*/api/auth/refresh", () => {
       refreshCalls++;
+      requests.push("refresh");
       return answer();
     }),
   );
 }
+
+function logoutAnswers(answer: () => Response | Promise<Response>) {
+  server.use(
+    http.post("*/api/auth/logout", () => {
+      logoutCalls++;
+      requests.push("logout");
+      return answer();
+    }),
+  );
+}
+
+const loggedOut = () => new HttpResponse(null, { status: 204 });
+const noAnswer = () => HttpResponse.error();
+const neverAnswers = () => new Promise<never>(() => undefined);
 
 const refreshGives = () => refreshAnswers(() => HttpResponse.json({ accessToken: "t", refreshToken: null }));
 const refreshRefused = () =>
@@ -53,6 +70,32 @@ function meIs(me: Me) {
 
 const signInHeading = () => screen.findByRole("heading", { name: "Sign in to VCare" });
 const idleWarning = "You'll be signed out in 1 minute";
+const signOutOwed = "vcare.signOutOwed";
+
+async function signOutFromMenu() {
+  await userEvent.click(await screen.findByRole("button", { name: /Ada/ }));
+  await userEvent.click(screen.getByRole("menuitem", { name: "Sign out" }));
+}
+
+/**
+ * Stands in for the timers behind `AbortSignal.timeout`, so a test needn't wait for them. Gives
+ * how long each request was given, and `expire`, which runs every timer out now.
+ */
+function fakeTimeouts() {
+  const timers: AbortController[] = [];
+  const given: number[] = [];
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockImplementation((ms) => {
+    const timer = new AbortController();
+    timers.push(timer);
+    given.push(ms);
+    return timer.signal;
+  });
+  onTestFinished(() => timeout.mockRestore());
+  const expire = () => {
+    for (const timer of timers) timer.abort(new DOMException("Took too long.", "TimeoutError"));
+  };
+  return { given, expire };
+}
 
 // Moves the fake clock on, running the timers that fall due, as React expects of a test.
 const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
@@ -60,14 +103,10 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTimeAsync(ms));
 beforeEach(() => {
   refreshCalls = 0;
   logoutCalls = 0;
+  requests = [];
   refreshGives();
   meIs(ada);
-  server.use(
-    http.post("*/api/auth/logout", () => {
-      logoutCalls++;
-      return new HttpResponse(null, { status: 204 });
-    }),
-  );
+  logoutAnswers(loggedOut);
 });
 
 it("sends a signed-out visitor to sign in", async () => {
@@ -248,6 +287,8 @@ it("sends the person to sign in when /api/me refuses them, rather than saying VC
   renderApp("/");
   expect(await signInHeading()).toBeVisible();
   expect(screen.queryByText("We can't reach VCare right now.")).not.toBeInTheDocument();
+  // Only the API can clear the refresh cookie, so it's told, as for any other sign-out.
+  await vi.waitFor(() => expect(logoutCalls).toBe(1));
 });
 
 it("says VCare can't be reached when /api/me gets no answer at all", async () => {
@@ -276,4 +317,98 @@ it("says so when it can't load who is signed in, and tries again when asked", as
   await userEvent.click(screen.getByRole("button", { name: "Try again" }));
   expect(await screen.findByText("Rosewood House")).toBeVisible();
   expect(refreshCalls).toBe(1);
+});
+
+it.each([
+  ["gets no answer", noAnswer],
+  ["is turned away as too many requests", () => new HttpResponse(null, { status: 429 })],
+  ["fails", outage],
+])("remembers that a sign-out is owed when logout %s", async (_, answer) => {
+  logoutAnswers(answer);
+  renderApp("/");
+  await signOutFromMenu();
+  expect(await signInHeading()).toBeVisible();
+  await vi.waitFor(() => expect(localStorage.getItem(signOutOwed)).toBe("1"));
+});
+
+it("remembers that a sign-out is owed when /api/me refuses the person and logout gets no answer", async () => {
+  server.use(
+    http.get("*/api/me", () => HttpResponse.json({ status: 403, code: "Auth.Forbidden" }, { status: 403 })),
+  );
+  logoutAnswers(noAnswer);
+  renderApp("/");
+  expect(await signInHeading()).toBeVisible();
+  await vi.waitFor(() => expect(localStorage.getItem(signOutOwed)).toBe("1"));
+});
+
+it("signs out first on the next start when the last sign-out didn't reach VCare", async () => {
+  logoutAnswers(noAnswer);
+  const lastPerson = renderApp("/");
+  await signOutFromMenu();
+  await signInHeading();
+  await vi.waitFor(() => expect(localStorage.getItem(signOutOwed)).toBe("1"));
+  lastPerson.unmount();
+
+  // The next person opens VCare. This time the logout gets through and clears the cookie.
+  requests = [];
+  logoutAnswers(loggedOut);
+  refreshRefused();
+  renderApp("/");
+  expect(await signInHeading()).toBeVisible();
+  expect(requests).toEqual(["logout", "refresh"]);
+  expect(localStorage.getItem(signOutOwed)).toBeNull();
+});
+
+it("won't refresh while a sign-out is owed and can't be made, and tries again when asked", async () => {
+  localStorage.setItem(signOutOwed, "1");
+  logoutAnswers(noAnswer);
+  renderApp("/");
+  expect(await screen.findByRole("heading", { name: "We couldn't finish signing you out." })).toBeVisible();
+  expect(screen.getByRole("alert")).toHaveTextContent("Check your connection, then try again.");
+  expect(requests).toEqual(["logout"]);
+  expect(localStorage.getItem(signOutOwed)).toBe("1");
+
+  logoutAnswers(loggedOut);
+  refreshRefused();
+  await userEvent.click(screen.getByRole("button", { name: "Try again" }));
+  expect(await signInHeading()).toBeVisible();
+  expect(requests).toEqual(["logout", "logout", "refresh"]);
+  expect(localStorage.getItem(signOutOwed)).toBeNull();
+});
+
+it("forgets an owed sign-out once someone signs in, as signing in replaces the cookie", async () => {
+  logoutAnswers(noAnswer);
+  server.use(
+    http.post("*/api/auth/login", () => HttpResponse.json({ accessToken: "t", refreshToken: null })),
+  );
+  renderApp("/");
+  await signOutFromMenu();
+  await signInHeading();
+  await vi.waitFor(() => expect(localStorage.getItem(signOutOwed)).toBe("1"));
+
+  await signInAs("ada", "Passw0rd!");
+  expect(await screen.findByText("Rosewood House")).toBeVisible();
+  expect(localStorage.getItem(signOutOwed)).toBeNull();
+});
+
+it("counts a refresh with no answer in 10 seconds as VCare being unreachable", async () => {
+  const timeouts = fakeTimeouts();
+  refreshAnswers(neverAnswers);
+  renderApp("/");
+  await vi.waitFor(() => expect(timeouts.given).toEqual([10_000]));
+  timeouts.expire();
+  expect(await screen.findByRole("heading", { name: "We can't reach VCare right now." })).toBeVisible();
+});
+
+it("remembers that a sign-out is owed when logout has no answer in 10 seconds", async () => {
+  renderApp("/");
+  await screen.findByText("Rosewood House");
+  const timeouts = fakeTimeouts();
+  logoutAnswers(neverAnswers);
+  await signOutFromMenu();
+  expect(await signInHeading()).toBeVisible();
+  await vi.waitFor(() => expect(timeouts.given).toEqual([10_000]));
+  expect(localStorage.getItem(signOutOwed)).toBeNull();
+  timeouts.expire();
+  await vi.waitFor(() => expect(localStorage.getItem(signOutOwed)).toBe("1"));
 });

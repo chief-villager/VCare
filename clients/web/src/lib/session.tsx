@@ -1,29 +1,26 @@
 import { queryOptions, useQuery, useQueryClient, type QueryClient } from "@tanstack/react-query";
-import {
-  isRefusal,
-  renewSession,
-  toProblem,
-  type ApiProblem,
-  type components,
-  type SessionStore,
-} from "@vcare/api";
+import { isRefusal, renewSession, toProblem, type ApiProblem, type components } from "@vcare/api";
 import {
   createContext,
   useCallback,
   useContext,
   useEffect,
   useMemo,
-  useRef,
   useState,
   useSyncExternalStore,
   type ReactNode,
 } from "react";
-import { useApi, type ApiClient } from "./api";
+import { useApi, type Api, type ApiClient } from "./api";
+import { isSignOutOwed, logOut, logoutFinished, setSignOutOwed } from "./logout";
 
 export type Me = components["schemas"]["MeResponse"];
 
-/** "unavailable" means the API couldn't be reached to find out, which is not the same as signed out. */
-export type SessionStatus = "loading" | "signedOut" | "signedIn" | "unavailable";
+/**
+ * "unavailable" means the API couldn't be reached to find out, which is not the same as signed
+ * out. "signOutOwed" means the last sign-out never reached the API, which still has to clear the
+ * session's cookie, so nobody can be signed in until it has.
+ */
+export type SessionStatus = "loading" | "signedOut" | "signedIn" | "unavailable" | "signOutOwed";
 
 export interface Session {
   status: SessionStatus;
@@ -32,7 +29,7 @@ export interface Session {
   /** Signs in and loads who that is. Gives the problem if either fails, or null. */
   signIn: (userName: string, password: string) => Promise<ApiProblem | null>;
   signOut: () => Promise<void>;
-  /** After "unavailable", tries again to find out whether anyone is signed in. */
+  /** After "unavailable" or "signOutOwed", tries again to find out whether anyone is signed in. */
   retry: () => void;
 }
 
@@ -40,7 +37,7 @@ export const meQueryKey = ["me"] as const;
 
 export const isAdmin = (me: Me) => me.role.toLowerCase() === "admin";
 
-function meQuery(client: ApiClient, session: SessionStore, queryClient: QueryClient) {
+function meQuery(client: ApiClient, queryClient: QueryClient, signOut: () => Promise<void>) {
   return queryOptions({
     queryKey: meQueryKey,
     queryFn: async () => {
@@ -54,9 +51,9 @@ function meQuery(client: ApiClient, session: SessionStore, queryClient: QueryCli
         }
         return data;
       }
-      // Refused, even after the client renewed the session for a 401: sign in again. Only an
-      // outage (no answer, a 429 or a 5xx) leaves the session alone.
-      if (isRefusal(response.status)) session.setAccessToken(null);
+      // Refused, even after the client renewed the session for a 401: sign out, which tells the
+      // API too. Only an outage (no answer, a 429 or a 5xx) leaves the session alone.
+      if (isRefusal(response.status)) void signOut();
       throw new Error(`Loading who is signed in failed with status ${response.status}`);
     },
     // It changes rarely, and the page that changes the home refreshes it.
@@ -66,26 +63,37 @@ function meQuery(client: ApiClient, session: SessionStore, queryClient: QueryCli
   });
 }
 
-type Start = "renewing" | "done" | "failed";
+type Start = "renewing" | "done" | "failed" | "signOutOwed";
+
+/**
+ * How the app starts: a reload loses the access token, which lives only in memory, so it swaps
+ * the refresh cookie for a new one. A sign-out still owed goes first, and until the API has heard
+ * of it nothing is refreshed, or the next person would be signed in as the last.
+ */
+async function startUp({ client, session, baseUrl, lock }: Api): Promise<Start> {
+  if (isSignOutOwed() && !(await logOut(client))) return "signOutOwed";
+  await renewSession(session, baseUrl, lock);
+  return "done";
+}
 
 const SessionContext = createContext<Session | null>(null);
 
 /** Finds out on mount whether anyone is signed in, and keeps track of who. */
 export function SessionProvider({ children }: { children: ReactNode }) {
-  const { client, session, baseUrl, lock, tabs } = useApi();
+  const api = useApi();
+  const { client, session, baseUrl, lock, tabs } = api;
   const queryClient = useQueryClient();
   const subscribe = useCallback((onChange: () => void) => session.subscribe(onChange), [session]);
   const token = useSyncExternalStore(subscribe, () => session.getAccessToken());
 
-  // A reload loses the access token, which lives only in memory, so the app starts by swapping
-  // the refresh cookie for a new one. Mounting twice shares the one renewal.
+  // Mounting twice shares the one renewal.
   const [start, setStart] = useState<Start>("renewing");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     let current = true;
-    renewSession(session, baseUrl, lock).then(
-      () => {
-        if (current) setStart("done");
+    startUp(api).then(
+      (started) => {
+        if (current) setStart(started);
       },
       // An outage, or too many requests: the session may still be good, so don't sign out.
       () => {
@@ -95,7 +103,7 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     return () => {
       current = false;
     };
-  }, [session, baseUrl, lock, attempt]);
+  }, [api, attempt]);
 
   // The session belongs to the whole browser, which shares its refresh cookie, so this tab and
   // the others keep each other up to date.
@@ -132,29 +140,39 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     };
   }, [session, queryClient, tabs, baseUrl, lock]);
 
+  const signOut = useCallback(async () => {
+    // Only the API can clear the refresh cookie. If it can't be told now, the sign-out is owed,
+    // and the next start makes it before anything else.
+    const loggedOut = logOut(client);
+    // This tab is signed out now, whatever the API says or however long it takes to say it.
+    session.setAccessToken(null);
+    await loggedOut;
+  }, [client, session]);
+
   const me = useQuery({
-    ...meQuery(client, session, queryClient),
+    ...meQuery(client, queryClient, signOut),
     enabled: start === "done" && token !== null,
   });
 
   let status: SessionStatus;
   if (start === "renewing") status = "loading";
   else if (start === "failed") status = "unavailable";
+  else if (start === "signOutOwed") status = "signOutOwed";
   else if (token === null) status = "signedOut";
   else if (me.data !== undefined) status = "signedIn";
   else if (me.isError && !me.isFetching) status = "unavailable";
   else status = "loading";
 
-  // A logout still on its way would clear the cookie that the next sign-in is about to get.
-  const loggingOut = useRef<Promise<void> | null>(null);
-
   const signIn = useCallback(
     async (userName: string, password: string): Promise<ApiProblem | null> => {
-      await loggingOut.current;
+      // A logout still on its way would clear the cookie that this sign-in is about to get.
+      await logoutFinished(client);
       try {
         const login = await client.POST("/api/auth/login", { body: { userName, password } });
         if (login.data === undefined) return toProblem(login.response.status, login.error);
         const { accessToken } = login.data;
+        // The login's cookie has replaced the one a sign-out was owed for.
+        setSignOutOwed(false);
 
         // Who it is comes before the token is stored, so the app goes straight from signed out
         // to signed in and the sign-in page stays on screen until then.
@@ -172,21 +190,8 @@ export function SessionProvider({ children }: { children: ReactNode }) {
     [client, session, queryClient, tabs],
   );
 
-  const signOut = useCallback(async () => {
-    // If the API can't be reached, the refresh cookie it would have revoked still expires.
-    const loggedOut = client.POST("/api/auth/logout").then(
-      () => undefined,
-      () => undefined,
-    );
-    loggingOut.current = loggedOut;
-    // This tab is signed out now, whatever the API says or however long it takes to say it.
-    session.setAccessToken(null);
-    await loggedOut;
-    if (loggingOut.current === loggedOut) loggingOut.current = null;
-  }, [client, session]);
-
   const retry = useCallback(() => {
-    if (start === "failed") {
+    if (start === "failed" || start === "signOutOwed") {
       setStart("renewing");
       setAttempt((n) => n + 1);
     } else {

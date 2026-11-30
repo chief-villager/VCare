@@ -1,6 +1,6 @@
 import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
-import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, expect, it, onTestFinished, vi } from "vitest";
 import type { LockFn } from "./lock";
 import { createSessionStore, refreshAccessToken, renewSession } from "./session";
 
@@ -84,6 +84,19 @@ it("throws when the API is down or busy, so a passing outage doesn't sign anyone
 it("throws when the request gets no answer at all", async () => {
   server.use(http.post("*/api/auth/refresh", () => HttpResponse.error()));
   await expect(refreshAccessToken(baseUrl, runNow)).rejects.toThrow();
+});
+
+it("gives up on a refresh after 10 seconds, as it does when there's no answer at all", async () => {
+  // Stands in for the 10-second timer, so the test needn't wait for it.
+  const timer = new AbortController();
+  const timeout = vi.spyOn(AbortSignal, "timeout").mockReturnValue(timer.signal);
+  onTestFinished(() => timeout.mockRestore());
+  server.use(http.post("*/api/auth/refresh", () => new Promise<never>(() => undefined)));
+
+  const refreshing = refreshAccessToken(baseUrl, runNow);
+  await vi.waitFor(() => expect(timeout).toHaveBeenCalledWith(10_000));
+  timer.abort(new DOMException("The refresh took too long.", "TimeoutError"));
+  await expect(refreshing).rejects.toMatchObject({ name: "TimeoutError" });
 });
 
 it("shares one refresh between calls made while it's in flight", async () => {

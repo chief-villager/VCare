@@ -38,5 +38,7 @@ function Routes({ router }: { router: AppRouter }) {
     );
   }
   if (session.status === "unavailable") return <Unavailable onTryAgain={session.retry} />;
+  if (session.status === "signOutOwed")
+    return <Unavailable reason="signOutOwed" onTryAgain={session.retry} />;
   return <RouterProvider router={router} context={{ session }} />;
 }

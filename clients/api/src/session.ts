@@ -42,7 +42,8 @@ let refreshing: Promise<string | null> | null = null;
 /**
  * Swaps the `vcare_refresh` cookie for a new access token. Gives null when the API refuses it
  * (a 4xx other than 429: no cookie, or one that has expired or been revoked), so the person must
- * sign in again. No answer, a 429 or a 5xx throws: the session may still be good.
+ * sign in again. No answer within 10 seconds, a 429 or a 5xx throws: the session may still be
+ * good.
  */
 export function refreshAccessToken(baseUrl: string, lock: LockFn): Promise<string | null> {
   refreshing ??= lock(REFRESH_LOCK, () => postRefresh(baseUrl)).finally(() => {
@@ -51,11 +52,16 @@ export function refreshAccessToken(baseUrl: string, lock: LockFn): Promise<strin
   return refreshing;
 }
 
+// A refresh with no answer by then counts as no answer at all, and lets go of the lock that
+// every tab's refresh waits on.
+const REFRESH_TIMEOUT_MS = 10_000;
+
 async function postRefresh(baseUrl: string): Promise<string | null> {
   const response = await fetch(`${baseUrl}/api/auth/refresh`, {
     method: "POST",
     headers: { [WEB_CLIENT_HEADER.name]: WEB_CLIENT_HEADER.value },
     credentials: "same-origin",
+    signal: AbortSignal.timeout(REFRESH_TIMEOUT_MS),
   });
   if (isRefusal(response.status)) return null;
   if (!response.ok) throw new Error(`Refreshing the session failed with status ${response.status}`);

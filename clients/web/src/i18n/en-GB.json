@@ -8,6 +8,10 @@
     "body": "Check this computer's connection, then try again. If it still doesn't work, VCare may be down for a short while.",
     "tryAgain": "Try again"
   },
+  "signOutOwed": {
+    "heading": "We couldn't finish signing you out.",
+    "body": "Check your connection, then try again."
+  },
   "frame": {
     "skipToContent": "Skip to main content",
     "menu": "Menu",

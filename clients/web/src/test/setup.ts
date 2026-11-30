@@ -25,5 +25,6 @@ afterEach(() => {
   cleanup();
   server.resetHandlers();
   vi.useRealTimers();
+  localStorage.clear();
 });
 afterAll(() => server.close());
