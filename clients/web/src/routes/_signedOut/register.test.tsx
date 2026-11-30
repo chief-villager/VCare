@@ -240,3 +240,25 @@ it("can't be pressed twice while saving", async () => {
   await screen.findByRole("heading", { name: "Check your email" });
   expect(bodies).toHaveLength(1);
 });
+
+it("leaves focus alone when the page first opens", async () => {
+  renderApp("/register");
+  await screen.findByRole("heading", { name: "Register a care home" });
+  expect(document.body).toHaveFocus();
+});
+
+it("moves focus to the first field of the next step, and back again", async () => {
+  renderApp("/register");
+  await toStepTwo();
+  await waitFor(() => expect(screen.getByLabelText("First name")).toHaveFocus());
+  await press("Back");
+  await waitFor(() => expect(screen.getByLabelText("Name")).toHaveFocus());
+});
+
+it("puts focus on the time zone when returning to step 1 for it", async () => {
+  registerAnswers(() => refusal("CareHomes.InvalidTimeZone"));
+  renderApp("/register");
+  await submitAll();
+  await screen.findByText("Choose a time zone from the list.");
+  await waitFor(() => expect(screen.getByLabelText("Time zone")).toHaveFocus());
+});

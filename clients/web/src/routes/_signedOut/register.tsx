@@ -2,7 +2,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import type { ParseKeys } from "i18next";
 import { CircleAlert } from "lucide-react";
-import { Fragment, useId, useState } from "react";
+import { Fragment, useEffect, useId, useRef, useState } from "react";
 import { Controller, FormProvider, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -83,8 +83,21 @@ function Register() {
     handleSubmit,
     trigger,
     setError,
+    setFocus,
     formState: { errors, isSubmitting },
   } = form;
+
+  // Pressing Continue or Back removes the button that had focus, so focus moves to the new
+  // step's first field. It stays put when the page first opens.
+  const firstRender = useRef(true);
+  useEffect(() => {
+    if (firstRender.current) {
+      firstRender.current = false;
+      return;
+    }
+    // Returning for a refused time zone lands on the field that says what's wrong.
+    setFocus(step === 2 ? "firstName" : form.getFieldState("timeZoneId").error ? "timeZoneId" : "name");
+  }, [step, setFocus, form]);
 
   // Only the home's fields are checked on the way to step 2.
   const next = async () => {
