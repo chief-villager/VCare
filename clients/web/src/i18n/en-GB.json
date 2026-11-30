@@ -80,6 +80,10 @@
     "confirmed": "Your email is confirmed. You can sign in now.",
     "signIn": "Sign in"
   },
+  "emailedLink": {
+    "signedInAs": "You're signed in as {{name}}. Sign out to continue.",
+    "signOut": "Sign out"
+  },
   "acceptInvite": {
     "heading": "Set your password",
     "submit": "Set password and continue"

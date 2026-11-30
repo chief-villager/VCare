@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { fillPasswords, renderApp, sendAgain } from "../../test/render";
+import { fillPasswords, renderApp, sendAgain, signedIn } from "../../test/render";
 import { server } from "../../test/setup";
 
 let bodies: unknown[];
@@ -120,4 +120,24 @@ it("can't be sent twice while it's saving", async () => {
   answer();
   expect(await screen.findByText("Your password is changed. Sign in with it now.")).toBeVisible();
   expect(bodies).toHaveLength(1);
+});
+
+it("asks whoever is signed in to sign out first, then sets the password from the same link", async () => {
+  const api = signedIn();
+  const { router } = renderApp(link);
+  expect(await screen.findByText("You're signed in as Ada Lovelace. Sign out to continue.")).toBeVisible();
+  expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  expect(await screen.findByLabelText("New password")).toHaveFocus();
+  expect(api.logouts).toBe(1);
+  expect(router.state.location.pathname).toBe("/reset-password");
+  expect(router.state.location.search).toEqual({ email: "ada+office@rosewood.test", token: "a/b+c=" });
+
+  await fillPasswords("Chosen!Passw0rd");
+  await setNewPassword();
+  expect(await screen.findByText("Your password is changed. Sign in with it now.")).toBeVisible();
+  expect(bodies).toEqual([
+    { email: "ada+office@rosewood.test", token: "a/b+c=", password: "Chosen!Passw0rd" },
+  ]);
 });

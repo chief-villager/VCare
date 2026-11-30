@@ -1,6 +1,7 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router";
+import { CardPage } from "../components/CardPage";
 
-/** The pages for someone who isn't signed in. */
+/** The pages for someone who isn't signed in. The pages emailed links open are under `_link`. */
 export const Route = createFileRoute("/_signedOut")({
   // This runs when a signed-in person opens one of these pages, and again whenever someone signs
   // in while one is open: on the sign-in page itself, or in another tab. Either way they go on
@@ -37,10 +38,8 @@ function isAppPath(path: string): boolean {
 
 function SignedOut() {
   return (
-    <main id="main" className="mx-auto max-w-md p-8">
-      <div className="space-y-6 rounded-lg border border-border bg-surface p-6">
-        <Outlet />
-      </div>
-    </main>
+    <CardPage>
+      <Outlet />
+    </CardPage>
   );
 }

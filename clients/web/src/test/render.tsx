@@ -3,13 +3,15 @@ import { createMemoryHistory } from "@tanstack/react-router";
 import { act, render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import type { ApiProblem } from "@vcare/api";
+import { http, HttpResponse } from "msw";
 import { useEffect } from "react";
 import { afterEach, expect } from "vitest";
 import { App } from "../App";
 import { ApiProvider, createApi } from "../lib/api";
-import { SessionProvider, useSession, type Session, type SessionStatus } from "../lib/session";
+import { SessionProvider, useSession, type Me, type Session, type SessionStatus } from "../lib/session";
 import { createTabs, type TabMessage, type Tabs } from "../lib/tabs";
 import { createAppRouter } from "../router";
+import { server } from "./setup";
 
 // jsdom's fetch can't take a relative URL, so tests name the origin the handlers answer for.
 const baseUrl = "http://localhost";
@@ -23,6 +25,38 @@ const openTabs: Tabs[] = [];
 afterEach(() => {
   for (const tabs of openTabs.splice(0)) tabs.close();
 });
+
+/** An admin of Rosewood House. */
+export const ada: Me = {
+  staffId: "0b9c7a52-1f3e-4d8a-9c61-2a4b6d8e0f13",
+  firstName: "Ada",
+  lastName: "Lovelace",
+  role: "Admin",
+  careHome: {
+    id: "5e2d1c0b-7a69-4f58-8e47-3d2c1b0a9f8e",
+    name: "Rosewood House",
+    address: "1 High Street, Bath",
+    email: "office@rosewood.test",
+    timeZoneId: "Europe/London",
+  },
+};
+
+/**
+ * Answers as the API does while `me` is signed in in this browser: the refresh cookie gives a
+ * token, `/api/me` is them, and logout ends the session. Counts the logouts.
+ */
+export function signedIn(me: Me = ada) {
+  const seen = { logouts: 0 };
+  server.use(
+    http.post("*/api/auth/refresh", () => HttpResponse.json({ accessToken: "t", refreshToken: null })),
+    http.get("*/api/me", () => HttpResponse.json(me)),
+    http.post("*/api/auth/logout", () => {
+      seen.logouts++;
+      return new HttpResponse(null, { status: 204 });
+    }),
+  );
+  return seen;
+}
 
 /** A name for a channel no other test uses. */
 export const newChannel = () => `vcare-session-test-${crypto.randomUUID()}`;

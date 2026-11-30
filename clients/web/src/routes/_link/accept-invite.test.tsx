@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { fillPasswords, renderApp, sendAgain } from "../../test/render";
+import { fillPasswords, renderApp, sendAgain, signedIn } from "../../test/render";
 import { server } from "../../test/setup";
 
 let lastBody: unknown;
@@ -102,4 +102,24 @@ it("can't be sent twice while it's saving", async () => {
     await screen.findByText("Your password is set. Sign in with the username in your invitation email."),
   ).toBeVisible();
   expect(acceptCalls).toBe(1);
+});
+
+it("asks whoever is signed in to sign out first, then accepts the invitation from the same link", async () => {
+  const api = signedIn();
+  const { router } = renderApp(link);
+  expect(await screen.findByText("You're signed in as Ada Lovelace. Sign out to continue.")).toBeVisible();
+  expect(screen.queryByLabelText("New password")).not.toBeInTheDocument();
+
+  await userEvent.click(screen.getByRole("button", { name: "Sign out" }));
+  expect(await screen.findByLabelText("New password")).toHaveFocus();
+  expect(api.logouts).toBe(1);
+  expect(router.state.location.pathname).toBe("/accept-invite");
+  expect(router.state.location.search).toEqual({ email: "ola+new@staff.test", token: "a/b+c" });
+
+  await fillPasswords("Chosen!Passw0rd");
+  await accept();
+  expect(
+    await screen.findByText("Your password is set. Sign in with the username in your invitation email."),
+  ).toBeVisible();
+  expect(lastBody).toEqual({ email: "ola+new@staff.test", token: "a/b+c", password: "Chosen!Passw0rd" });
 });

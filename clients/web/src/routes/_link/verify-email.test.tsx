@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { StrictMode } from "react";
 import { beforeEach, expect, it } from "vitest";
-import { app, renderApp, sendAgain } from "../../test/render";
+import { app, renderApp, sendAgain, signedIn } from "../../test/render";
 import { server } from "../../test/setup";
 
 let verifyCalls: number;
@@ -104,4 +104,12 @@ it("can't send the new link twice while it's sending", async () => {
   answer();
   expect(await screen.findByText("If that address needs confirming, we've sent a new link.")).toBeVisible();
   expect(resendBodies).toHaveLength(1);
+});
+
+it("confirms the email while someone is signed in, and stays on the page", async () => {
+  signedIn();
+  const { router } = renderApp("/verify-email?email=ola%2Bnew%40staff.test&token=a%2Fb%2Bc%3D");
+  expect(await screen.findByText("Your email is confirmed. You can sign in now.")).toBeVisible();
+  expect(verifyQueries).toEqual([{ email: "ola+new@staff.test", token: "a/b+c=" }]);
+  expect(router.state.location.pathname).toBe("/verify-email");
 });

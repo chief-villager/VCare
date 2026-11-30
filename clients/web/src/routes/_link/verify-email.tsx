@@ -9,8 +9,8 @@ import { useApi } from "../../lib/api";
 import { emailedLinkSearch } from "../../lib/emailedLink";
 import { messageForProblem, problemOf } from "../../lib/problems";
 
-/** Where the email confirming an address goes. Opening it confirms the address. */
-export const Route = createFileRoute("/_signedOut/verify-email")({
+/** Where the email confirming an address goes. Opening it confirms the address, whoever is signed in. */
+export const Route = createFileRoute("/_link/verify-email")({
   validateSearch: emailedLinkSearch,
   component: VerifyEmail,
 });
