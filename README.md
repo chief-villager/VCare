@@ -213,7 +213,7 @@ Point the emailed links at the app's own pages, on the address people open VCare
 
 Without the first, verification links open the API's raw reply instead of the app. Without the
 second, inviting staff fails with `Staffs.InvitationsNotConfigured`. The API won't start without
-the third, so don't leave it pointing at another front end.
+the third, and set to another address it sends password resets there.
 
 ### Front ends
 
