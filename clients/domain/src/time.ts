@@ -16,7 +16,7 @@ function format(date: Date, timeZone: string, style: TimeStyle): string {
   }).formatToParts(date);
   const get = (type: Intl.DateTimeFormatPartTypes) => parts.find((p) => p.type === type)?.value ?? "";
   const month = months[Number(get("month")) - 1] ?? "";
-  const day = `${get("day")} ${month} ${get("year")}`;
+  const day = `${Number(get("day"))} ${month} ${get("year")}`;
   const time = `${get("hour")}:${get("minute")}`;
   switch (style) {
     case "time":
