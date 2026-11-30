@@ -1,0 +1,158 @@
+{
+  "app": {
+    "name": "VCare",
+    "loading": "Loading VCare…"
+  },
+  "unavailable": {
+    "heading": "We can't reach VCare right now.",
+    "body": "Check this computer's connection, then try again. If it still doesn't work, VCare may be down for a short while.",
+    "tryAgain": "Try again"
+  },
+  "signOutOwed": {
+    "heading": "We couldn't finish signing you out.",
+    "body": "Check your connection, then try again."
+  },
+  "frame": {
+    "skipToContent": "Skip to main content",
+    "menu": "Menu",
+    "navigation": "Main",
+    "home": "Home",
+    "settings": "Settings",
+    "signOut": "Sign out"
+  },
+  "utcBanner": {
+    "message": "Your home's clock is set to UTC.",
+    "link": "Set it to your local time zone."
+  },
+  "idle": {
+    "title": "You'll be signed out in 1 minute",
+    "body": "Office computers are shared, so VCare signs you out after 30 minutes without use.",
+    "stay": "Stay signed in"
+  },
+  "home": {
+    "welcome": "Welcome, {{firstName}}",
+    "intro": "Here's how to get your home ready for its first medicines round in VCare.",
+    "checklistHeading": "Getting set up",
+    "inviteStaff": "Invite your staff.",
+    "admitResidents": "Admit your residents.",
+    "enterMedicines": "Enter each resident's current medicines.",
+    "checkAgainstMar": "Check them against the paper MAR with a second person."
+  },
+  "carerApp": {
+    "heading": "Use the carer app",
+    "message": "VCare's office app is for managers and administrators. Use the carer app on your phone or tablet.",
+    "signOut": "Sign out"
+  },
+  "signIn": {
+    "heading": "Sign in to VCare",
+    "userName": "Username",
+    "userNameRequired": "Enter your username.",
+    "password": "Password",
+    "passwordRequired": "Enter your password.",
+    "submit": "Sign in",
+    "forgotPassword": "Forgotten your password?",
+    "register": "Register a care home",
+    "passwordReset": "Your password is changed. Sign in with it now.",
+    "inviteAccepted": "Your password is set. Sign in with the username in your invitation email."
+  },
+  "email": {
+    "label": "Email",
+    "required": "Enter your email address."
+  },
+  "resendLink": {
+    "submit": "Send the link again",
+    "sent": "If that address needs confirming, we've sent a new link."
+  },
+  "forgotPassword": {
+    "heading": "Reset your password",
+    "submit": "Send link",
+    "sent": "If an account uses that address, we've sent a link to reset the password.",
+    "backToSignIn": "Back to sign in"
+  },
+  "resetPassword": {
+    "heading": "Choose a new password",
+    "submit": "Set new password",
+    "newLink": "Get a new link"
+  },
+  "verifyEmail": {
+    "heading": "Confirm your email address",
+    "confirming": "Confirming your email address…",
+    "confirmed": "Your email is confirmed. You can sign in now.",
+    "signIn": "Sign in"
+  },
+  "emailedLink": {
+    "signedInAs": "You're signed in as {{name}}. Sign out to continue.",
+    "signOut": "Sign out"
+  },
+  "acceptInvite": {
+    "heading": "Set your password",
+    "submit": "Set password and continue"
+  },
+  "passwordFields": {
+    "password": "New password",
+    "confirm": "Confirm new password",
+    "hint": "At least 6 characters, with an upper-case letter, a lower-case letter, a number and a symbol.",
+    "rules": "That password doesn't follow the rules.",
+    "mismatch": "The two passwords don't match."
+  },
+  "settings": {
+    "heading": "Care home settings",
+    "loading": "Loading the care home's settings…",
+    "save": "Save changes",
+    "saved": "Settings saved.",
+    "clockTitle": "Change the home's clock to {{zone}}?",
+    "clockBody": "From now on, which doses are due, which are missed, and when absences start will follow this clock.",
+    "clockChange": "Change the clock",
+    "clockKeep": "Keep {{zone}}"
+  },
+  "problems": {
+    "generic": "Something went wrong. Try again.",
+    "invalidCredentials": "That username and password don't match.",
+    "lockedOut": "Too many wrong passwords. Try again in 15 minutes.",
+    "deactivated": "This account has been closed. Ask your manager if you think that's wrong.",
+    "emailNotConfirmed": "Confirm your email address first.",
+    "invalidResetLink": "This link has expired or has been used. Ask for a new one.",
+    "invalidVerificationLink": "This link has expired or has been used.",
+    "invalidInvitation": "This invitation has expired or has been used. Ask your manager to invite you again.",
+    "tooManyAttempts": "Too many attempts from this device. Wait a minute, then try again.",
+    "tooManyLinks": "Too many links asked for from this device. Wait 15 minutes, then try again.",
+    "emailRegistered": "An account already uses this email.",
+    "usernameTaken": "That username is taken.",
+    "invalidTimeZone": "Choose a time zone from the list.",
+    "passwordRequired": "Choose a password.",
+    "tooManyRegistrations": "Too many registrations from this device. Wait 15 minutes, then try again."
+  },
+  "register": {
+    "heading": "Register a care home",
+    "step1": "Step 1 of 2: Your care home",
+    "step2": "Step 2 of 2: The first administrator",
+    "careHomeName": "Name",
+    "nameRequired": "Enter the care home's name.",
+    "addressRequired": "Enter an address.",
+    "emailInvalid": "Enter an email address, like name@example.com.",
+    "timeZoneConfirm": "I've checked the time zone. Dose times will follow this clock.",
+    "timeZoneUnconfirmed": "Tick the box to confirm the time zone.",
+    "continue": "Continue",
+    "back": "Back",
+    "firstName": "First name",
+    "firstNameRequired": "Enter a first name.",
+    "lastName": "Last name",
+    "lastNameRequired": "Enter a last name.",
+    "phone": "Phone",
+    "phoneRequired": "Enter a phone number.",
+    "userName": "Username",
+    "userNameRequired": "Choose a username.",
+    "submit": "Register care home",
+    "checkEmailHeading": "Check your email",
+    "checkEmail": "Check your email. We've sent a link to {{email}}. Open it to confirm your address, then sign in.",
+    "signIn": "Go to sign in",
+    "address": "Address"
+  },
+  "timeZone": {
+    "label": "Time zone",
+    "search": "Search time zones",
+    "option": "{{zone}} ({{time}} now)",
+    "notRecognised": "{{zone}} (not recognised)",
+    "required": "Choose a time zone from the list."
+  }
+}

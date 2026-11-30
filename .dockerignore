@@ -7,3 +7,5 @@
 postman/
 tests/
 src/VCare.Api/appsettings.json
+**/node_modules/
+clients/**/dist/

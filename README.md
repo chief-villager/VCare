@@ -55,8 +55,8 @@ when, and for a change, each value before and after.
 
 ## Status
 
-VCare is in active development and has no front end yet. It is exercised through the Postman
-collection in [`postman/`](postman/).
+VCare is in active development. The office web app is being built (see [Front ends](#front-ends));
+the API is also exercised through the Postman collection in [`postman/`](postman/).
 
 ## How it is built
 
@@ -103,8 +103,9 @@ VCare/
 ├── tests/                          # one test project per module, VCare.Api.Tests, and
 │                                   # VCare.IntegrationTests (SQL Server in Docker)
 ├── scripts/migrations.sh           # runs a dotnet-ef command for every module
+├── scripts/e2e.sh                  # the end-to-end smoke test (see End-to-end tests)
 ├── Dockerfile                      # Linux image of the API
-├── .github/workflows/ci.yml        # build, test, migration check, image build
+├── .github/workflows/ci.yml        # build, test, migration check, image build, front ends, e2e
 └── postman/                        # API collection and OpenAPI spec
 ```
 
@@ -197,6 +198,60 @@ The container serves plain HTTP on port 8080; put TLS in front of it. Settings c
 environment variables (`Section__Key`). Behind a proxy or load balancer, configure forwarded
 headers, so the sign-in rate limits see each client's address rather than the proxy's.
 
+The image also builds the office web app (`clients/web`) and the API serves it from `wwwroot`,
+at the same address as the API. `/api/*`, `/health/*`, `/openapi/*` and `/scalar/*` stay the API;
+a GET for any other path gets the app. With no `wwwroot` (local API development) the API serves no
+app.
+
+Point the emailed links at the app's own pages, on the address people open VCare at:
+
+| Setting | Value |
+|---|---|
+| `Hosting__VerifyEmailPageUrl` | `https://<your host>/verify-email` |
+| `Hosting__AcceptInvitePageUrl` | `https://<your host>/accept-invite` |
+| `Hosting__ResetPasswordPageUrl` | `https://<your host>/reset-password` |
+
+Without the first, verification links open the API's raw reply instead of the app. Without the
+second, inviting staff fails with `Staffs.InvitationsNotConfigured`. The API won't start without
+the third, and set to another address it sends password resets there.
+
+### Front ends
+
+The front ends live in [`clients/`](clients/), a pnpm workspace: `@vcare/web` (the office app, Vite
+and React), `@vcare/api` (the generated API types), `@vcare/domain` and `@vcare/tokens`.
+
+**Prerequisites:** Node 22 (`.nvmrc` holds `22`; with nvm, `nvm use`) and corepack, which ships
+with Node and runs the pnpm version pinned in `clients/package.json`. Use `corepack pnpm`, not a
+globally installed pnpm.
+
+```bash
+cd clients
+corepack pnpm install
+corepack pnpm --filter @vcare/web dev
+```
+
+Run the API on `https://localhost:7443` first. The dev server is at `http://localhost:5173` and
+proxies `/api` and `/health` to it, so the browser still sees one address.
+
+The emailed links (verify email, accept invitation, reset password) must point at the dev server.
+Set these for the API in development (user secrets or environment variables):
+
+| Setting | Value |
+|---|---|
+| `Hosting:VerifyEmailPageUrl` | `http://localhost:5173/verify-email` |
+| `Hosting:AcceptInvitePageUrl` | `http://localhost:5173/accept-invite` |
+| `Hosting:ResetPasswordPageUrl` | `http://localhost:5173/reset-password` |
+
+The web session keeps its refresh token in a `Secure` cookie. Safari doesn't keep `Secure` cookies
+on `http://localhost`, so use Chrome or Firefox for local development.
+
+After the API's contract changes, regenerate the types from `postman/specs` and commit the result:
+
+```bash
+cd clients
+corepack pnpm --filter @vcare/api generate
+```
+
 ### Tests
 
 ```bash
@@ -206,6 +261,49 @@ dotnet test
 `tests/VCare.IntegrationTests` starts SQL Server 2022 in Docker (Testcontainers), migrates every
 module through the app, and tests what an in-memory database can't: row-level security, the job
 lock, the audit trail, and tracing of SQL.
+
+### End-to-end tests
+
+`scripts/e2e.sh` checks that the pieces work together: the real API, on SQL Server and sending its
+email to [Mailpit](https://mailpit.axllent.org/), serving the built office app, driven by
+Playwright in Chromium. The tests in `clients/web/e2e` register a care home through the app,
+confirm its email from the link that arrives, sign in and find the home's clock and settings;
+invite a carer, who chooses a password and is sent to the carer app; check the signed-out pages
+and the signed-in shell with axe; check that a page whose access token is refused renews the
+session and still shows its data; and check that once someone signs out, opening VCare again finds
+nobody signed in.
+
+It needs Docker, the .NET 10 SDK with `dotnet-ef`, Node 22 with the `clients` workspace
+installed, and four free ports. Install Playwright's Chromium once, then run the script from
+anywhere:
+
+```bash
+cd clients
+corepack pnpm --filter @vcare/web exec playwright install chromium
+cd ..
+scripts/e2e.sh
+```
+
+If a port is taken, such as a local SQL Server on 1433, move it with these variables:
+
+| Variable | Default | What listens there |
+|---|---|---|
+| `E2E_API_PORT` | `8080` | The API, serving the app |
+| `E2E_SQL_PORT` | `1433` | SQL Server |
+| `E2E_SMTP_PORT` | `1025` | Mailpit's SMTP |
+| `E2E_MAILPIT_PORT` | `8025` | Mailpit's web UI and API |
+
+The script derives every address from them, the emailed links included, and sets the tests'
+`E2E_BASE_URL` itself.
+
+The script starts SQL Server and Mailpit (`scripts/e2e/docker-compose.yml`), migrates the
+database, builds the app into `src/VCare.Api/wwwroot`, and starts the API on
+`http://localhost:$E2E_API_PORT` in Production, with every setting a test value from the
+environment.
+However it ends, it stops the API and removes the containers, their data and the copied app, and
+when it fails it prints the API's log. Arguments go to `playwright test`, such as
+`scripts/e2e.sh --headed`. The report is written to `clients/web/playwright-report`. CI runs the
+same script, and keeps the report when it fails.
 
 ### Tracing
 

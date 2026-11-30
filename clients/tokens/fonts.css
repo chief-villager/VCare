@@ -1,0 +1,10 @@
+@import "@fontsource/atkinson-hyperlegible-next/400.css";
+@import "@fontsource/atkinson-hyperlegible-next/600.css";
+@import "@fontsource/atkinson-hyperlegible-next/700.css";
+@import "@fontsource/atkinson-hyperlegible-mono/400.css";
+@import "@fontsource/atkinson-hyperlegible-mono/600.css";
+
+:root {
+  --vc-font-text: "Atkinson Hyperlegible Next", system-ui, sans-serif;
+  --vc-font-mono: "Atkinson Hyperlegible Mono", ui-monospace, monospace;
+}
