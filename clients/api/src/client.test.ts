@@ -5,7 +5,7 @@ import { createApiClient } from "./client";
 import type { LockFn } from "./lock";
 import { toProblem } from "./problem";
 import type { components } from "./schema";
-import { createSessionStore, type SessionStore } from "./session";
+import { createSessionStore, renewSession, type SessionStore } from "./session";
 
 const baseUrl = "http://localhost";
 
@@ -196,6 +196,24 @@ it("doesn't refresh again for a 401 that comes back after another request's refr
   const results = await Promise.all([c.GET("/api/me"), c.GET("/api/staff")]);
   expect(results.map((r) => r.response.status)).toEqual([200, 200]);
   expect(refreshCalls).toBe(1);
+});
+
+it("shares a request's renewal with a renewSession call made while it runs", async () => {
+  session.setAccessToken("t1");
+  acceptsOnly("t2", "/api/me", me);
+  let renewed: Promise<string | null> | undefined;
+  server.use(
+    http.post("*/api/auth/refresh", () => {
+      refreshCalls++;
+      renewed ??= renewSession(session, baseUrl, lock); // the app renews while the request's refresh is out
+      return HttpResponse.json({ accessToken: "t2", refreshToken: null });
+    }),
+  );
+  const { response } = await client().GET("/api/me");
+  expect(response.status).toBe(200);
+  await expect(renewed).resolves.toBe("t2");
+  expect(refreshCalls).toBe(1);
+  expect(session.getAccessToken()).toBe("t2");
 });
 
 it("takes the cross-tab lock around every refresh", async () => {

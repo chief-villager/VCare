@@ -2,7 +2,7 @@ import { http, HttpResponse } from "msw";
 import { setupServer } from "msw/node";
 import { afterAll, afterEach, beforeAll, expect, it, vi } from "vitest";
 import type { LockFn } from "./lock";
-import { createSessionStore, refreshAccessToken } from "./session";
+import { createSessionStore, refreshAccessToken, renewSession } from "./session";
 
 const baseUrl = "http://localhost";
 
@@ -87,4 +87,83 @@ it("shares one refresh between calls made while it's in flight", async () => {
 
   // Once it has settled, the next call refreshes again.
   await expect(refreshAccessToken(baseUrl, runNow)).resolves.toBe("t3");
+});
+
+it("stores the renewed token in the session, and clears it when the refresh is refused", async () => {
+  const session = createSessionStore();
+  session.setAccessToken("t1");
+  server.use(
+    http.post("*/api/auth/refresh", () => HttpResponse.json({ accessToken: "t2", refreshToken: null })),
+  );
+  await expect(renewSession(session, baseUrl, runNow)).resolves.toBe("t2");
+  expect(session.getAccessToken()).toBe("t2");
+
+  server.use(
+    http.post("*/api/auth/refresh", () =>
+      HttpResponse.json({ status: 401, code: "Auth.NoRefreshToken" }, { status: 401 }),
+    ),
+  );
+  await expect(renewSession(session, baseUrl, runNow)).resolves.toBeNull();
+  expect(session.getAccessToken()).toBeNull();
+});
+
+it("leaves the session as it is when the renewal fails, so a passing outage doesn't sign anyone out", async () => {
+  const session = createSessionStore();
+  session.setAccessToken("t1");
+  server.use(http.post("*/api/auth/refresh", () => new HttpResponse(null, { status: 503 })));
+  await expect(renewSession(session, baseUrl, runNow)).rejects.toThrow("503");
+  expect(session.getAccessToken()).toBe("t1");
+});
+
+it("doesn't start a second refresh for a 401 that arrives after the refresh resolved but before the token was stored", async () => {
+  const session = createSessionStore();
+  session.setAccessToken("t1");
+  let calls = 0;
+  server.use(
+    http.post("*/api/auth/refresh", () => {
+      calls++;
+      return HttpResponse.json({ accessToken: `t${calls + 1}`, refreshToken: null });
+    }),
+  );
+
+  // What a 401 coming back at that moment does.
+  const late: Promise<string | null>[] = [];
+  const lateRenewal = () => late.push(renewSession(session, baseUrl, lock));
+
+  // Once, just after the refresh's own single flight lets go of its result.
+  let atLetGo: (() => void) | null = lateRenewal;
+  const lock: LockFn = (_name, fn) => {
+    const run = fn();
+    queueMicrotask(() => {
+      void run.then(() => {
+        const call = atLetGo;
+        atLetGo = null;
+        call?.();
+      });
+    });
+    return run;
+  };
+
+  const first = renewSession(session, baseUrl, lock);
+  // The refresh now in flight: this joins it rather than starting another. Runs as it resolves.
+  void refreshAccessToken(baseUrl, lock).then(lateRenewal);
+
+  await expect(first).resolves.toBe("t2");
+  expect(late).toHaveLength(2);
+  await expect(Promise.all(late)).resolves.toEqual(["t2", "t2"]);
+  expect(calls).toBe(1);
+  expect(session.getAccessToken()).toBe("t2");
+});
+
+it("doesn't bring back a session that was signed out while the renewal ran", async () => {
+  const session = createSessionStore();
+  session.setAccessToken("t1");
+  server.use(
+    http.post("*/api/auth/refresh", () => {
+      session.setAccessToken(null);
+      return HttpResponse.json({ accessToken: "t2", refreshToken: null });
+    }),
+  );
+  await expect(renewSession(session, baseUrl, runNow)).resolves.toBeNull();
+  expect(session.getAccessToken()).toBeNull();
 });

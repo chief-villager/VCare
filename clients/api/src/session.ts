@@ -61,3 +61,46 @@ async function postRefresh(baseUrl: string): Promise<string | null> {
   const body = (await response.json()) as components["schemas"]["LoginResponse"];
   return body.accessToken;
 }
+
+/** What renewing a session did. */
+export interface Renewal {
+  /** The token the session now holds because of this renewal, or null when it holds none from it. */
+  token: string | null;
+  /** True when the API refused the refresh, so this renewal ended the session. */
+  ended: boolean;
+}
+
+// Each session's renewal in flight. It's let go only once the token is stored, so a 401 that
+// comes back in between joins this renewal instead of starting a second, needless refresh.
+const renewals = new WeakMap<SessionStore, Promise<Renewal>>();
+
+/**
+ * Refreshes the session and stores what the refresh gives, all in one flight that every caller
+ * for this session shares. Used by `renewSession` and by the client's 401 path.
+ */
+export function renew(session: SessionStore, baseUrl: string, lock: LockFn): Promise<Renewal> {
+  const inFlight = renewals.get(session);
+  if (inFlight !== undefined) return inFlight;
+
+  const startedWith = session.getAccessToken();
+  const renewal = refreshAccessToken(baseUrl, lock)
+    .then((token): Renewal => {
+      // The person signed out, or in, while the refresh ran. Never bring back a session that
+      // has ended, and never replace a newer one.
+      if (session.getAccessToken() !== startedWith) return { token: null, ended: false };
+      session.setAccessToken(token);
+      return { token, ended: token === null };
+    })
+    .finally(() => renewals.delete(session));
+  renewals.set(session, renewal);
+  return renewal;
+}
+
+/**
+ * Swaps the refresh cookie for a new access token and stores it in `session`, or clears the
+ * session when the API refuses (see `refreshAccessToken`). Gives the stored token, or null.
+ * Any other failure throws and leaves the session as it was.
+ */
+export function renewSession(session: SessionStore, baseUrl: string, lock: LockFn): Promise<string | null> {
+  return renew(session, baseUrl, lock).then(({ token }) => token);
+}

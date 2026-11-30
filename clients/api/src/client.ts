@@ -1,7 +1,7 @@
 import createClient, { type Client } from "openapi-fetch";
 import { browserLock, type LockFn } from "./lock";
 import type { paths } from "./schema";
-import { refreshAccessToken, WEB_CLIENT_HEADER, type SessionStore } from "./session";
+import { renew, WEB_CLIENT_HEADER, type SessionStore } from "./session";
 
 interface ApiClientOptions {
   /** Where the API is. Empty, the default, means the page's own origin. */
@@ -34,20 +34,26 @@ export function createApiClient({
   // request, so requests in flight together keep their own.
   const sent = new Map<string, { copy: Request; token: string | null }>();
 
+  // Requests that fail together wait on one renewal, so `onSignedOut` hears once that the
+  // session ended. The renewal itself is the session's, shared with `renewSession`.
+  let renewing: Promise<string | null> | null = null;
+  function renewed(): Promise<string | null> {
+    renewing ??= renew(session, baseUrl, lock)
+      .then(({ token, ended }) => {
+        if (ended) onSignedOut?.();
+        return token;
+      })
+      .finally(() => {
+        renewing = null;
+      });
+    return renewing;
+  }
+
   // The token to retry with, or null to give up and return the 401.
-  async function renewedToken(sentWith: string | null): Promise<string | null> {
+  function renewedToken(sentWith: string | null): Promise<string | null> {
     // Another request has already refreshed since this one left, or the person signed out.
-    if (session.getAccessToken() !== sentWith) return session.getAccessToken();
-
-    const token = await refreshAccessToken(baseUrl, lock);
-
-    // The session moved on while the refresh ran: a request that shared it has taken the new
-    // token, or the person signed out or in. Never bring back a session that has ended.
-    if (session.getAccessToken() !== sentWith) return session.getAccessToken() === token ? token : null;
-
-    session.setAccessToken(token);
-    if (token === null) onSignedOut?.();
-    return token;
+    if (session.getAccessToken() !== sentWith) return Promise.resolve(session.getAccessToken());
+    return renewed();
   }
 
   client.use({
