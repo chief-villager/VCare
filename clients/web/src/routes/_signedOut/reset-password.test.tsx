@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { fillPasswords, renderApp } from "../../test/render";
+import { fillPasswords, renderApp, sendAgain } from "../../test/render";
 import { server } from "../../test/setup";
 
 let bodies: unknown[];
@@ -114,7 +114,9 @@ it("can't be sent twice while it's saving", async () => {
   await fillPasswords("Chosen!Passw0rd");
   await setNewPassword();
 
-  await waitFor(() => expect(screen.getByRole("button", { name: "Set new password" })).toBeDisabled());
+  const button = screen.getByRole("button", { name: "Set new password" });
+  await waitFor(() => expect(button).toHaveAttribute("aria-disabled", "true"));
+  await sendAgain(button, screen.getByLabelText("Confirm new password"));
   answer();
   expect(await screen.findByText("Your password is changed. Sign in with it now.")).toBeVisible();
   expect(bodies).toHaveLength(1);

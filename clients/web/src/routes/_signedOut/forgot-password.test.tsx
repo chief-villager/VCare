@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { renderApp } from "../../test/render";
+import { renderApp, sendAgain } from "../../test/render";
 import { server } from "../../test/setup";
 
 let bodies: unknown[];
@@ -64,9 +64,11 @@ it("can't be sent twice while it's sending", async () => {
   });
   renderApp("/forgot-password");
   await userEvent.type(await screen.findByLabelText("Email"), "ada@rosewood.test");
-  await userEvent.click(screen.getByRole("button", { name: "Send link" }));
+  const button = screen.getByRole("button", { name: "Send link" });
+  await userEvent.click(button);
 
-  await waitFor(() => expect(screen.getByRole("button", { name: "Send link" })).toBeDisabled());
+  await waitFor(() => expect(button).toHaveAttribute("aria-disabled", "true"));
+  await sendAgain(button, screen.getByLabelText("Email"));
   answer();
   expect(await screen.findByText(sent)).toBeVisible();
   expect(bodies).toHaveLength(1);

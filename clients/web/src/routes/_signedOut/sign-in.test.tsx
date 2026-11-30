@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import type { components } from "@vcare/api";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { renderApp, signInAs } from "../../test/render";
+import { renderApp, sendAgain, signInAs } from "../../test/render";
 import { server } from "../../test/setup";
 
 type Me = components["schemas"]["MeResponse"];
@@ -154,12 +154,22 @@ it("can't be sent twice while it's signing in", async () => {
   renderApp("/sign-in");
   await userEvent.type(await screen.findByLabelText("Username"), "ada");
   await userEvent.type(screen.getByLabelText("Password"), "Passw0rd!");
-  await userEvent.click(screen.getByRole("button", { name: "Sign in" }));
+  const button = screen.getByRole("button", { name: "Sign in" });
+  await userEvent.click(button);
 
-  await waitFor(() => expect(screen.getByRole("button", { name: "Sign in" })).toBeDisabled());
+  await waitFor(() => expect(button).toHaveAttribute("aria-disabled", "true"));
+  await sendAgain(button, screen.getByLabelText("Password"));
   answer();
   expect(await screen.findByText("Rosewood House")).toBeVisible();
   expect(loginBodies).toHaveLength(1);
+});
+
+it("keeps focus on Sign in after a failed sign-in", async () => {
+  loginAnswers(() => refusal(401, "Auth.InvalidCredentials"));
+  renderApp("/sign-in");
+  await signInAs("ada", "wrong");
+  expect(screen.getByRole("alert")).toHaveTextContent("That username and password don't match.");
+  expect(screen.getByRole("button", { name: "Sign in" })).toHaveFocus();
 });
 
 it("links to resetting a password and to registering a care home", async () => {

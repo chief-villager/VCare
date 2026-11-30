@@ -115,6 +115,15 @@ export async function signInAs(userName: string, password: string) {
   });
 }
 
+/**
+ * While a form is saving, presses its button again and presses Enter in one of its fields, which
+ * presses the button too. Neither may send the form a second time.
+ */
+export async function sendAgain(button: HTMLElement, field: HTMLElement) {
+  await userEvent.click(button);
+  await userEvent.type(field, "{Enter}");
+}
+
 /** Types `password` as the new password and again as its confirmation. */
 export async function fillPasswords(password: string) {
   await userEvent.type(await screen.findByLabelText("New password"), password);

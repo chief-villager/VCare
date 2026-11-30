@@ -2,7 +2,7 @@ import { screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { beforeEach, expect, it } from "vitest";
-import { fillPasswords, renderApp } from "../../test/render";
+import { fillPasswords, renderApp, sendAgain } from "../../test/render";
 import { server } from "../../test/setup";
 
 let lastBody: unknown;
@@ -94,9 +94,9 @@ it("can't be sent twice while it's saving", async () => {
   await fillPasswords("Chosen!Passw0rd");
   await accept();
 
-  await waitFor(() =>
-    expect(screen.getByRole("button", { name: "Set password and continue" })).toBeDisabled(),
-  );
+  const button = screen.getByRole("button", { name: "Set password and continue" });
+  await waitFor(() => expect(button).toHaveAttribute("aria-disabled", "true"));
+  await sendAgain(button, screen.getByLabelText("Confirm new password"));
   answer();
   expect(
     await screen.findByText("Your password is set. Sign in with the username in your invitation email."),

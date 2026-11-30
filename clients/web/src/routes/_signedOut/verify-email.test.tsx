@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { http, HttpResponse } from "msw";
 import { StrictMode } from "react";
 import { beforeEach, expect, it } from "vitest";
-import { app, renderApp } from "../../test/render";
+import { app, renderApp, sendAgain } from "../../test/render";
 import { server } from "../../test/setup";
 
 let verifyCalls: number;
@@ -96,9 +96,11 @@ it("can't send the new link twice while it's sending", async () => {
     }),
   );
   renderApp("/verify-email?email=a%40b.test&token=old");
-  await userEvent.click(await screen.findByRole("button", { name: "Send the link again" }));
+  const button = await screen.findByRole("button", { name: "Send the link again" });
+  await userEvent.click(button);
 
-  await waitFor(() => expect(screen.getByRole("button", { name: "Send the link again" })).toBeDisabled());
+  await waitFor(() => expect(button).toHaveAttribute("aria-disabled", "true"));
+  await sendAgain(button, screen.getByLabelText("Email"));
   answer();
   expect(await screen.findByText("If that address needs confirming, we've sent a new link.")).toBeVisible();
   expect(resendBodies).toHaveLength(1);

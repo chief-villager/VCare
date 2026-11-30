@@ -3,7 +3,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { createFileRoute } from "@tanstack/react-router";
 import { toProblem, type ApiProblem, type components } from "@vcare/api";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { useTranslation } from "react-i18next";
 import { z } from "zod";
@@ -95,16 +95,6 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
     setError,
     formState: { errors },
   } = form;
-
-  // After a save that began in the dialog, the button it came from is enabled again: focus it.
-  const refocus = useRef(false);
-  useEffect(() => {
-    if (saving || !refocus.current) return;
-    refocus.current = false;
-    if (form.getFieldState("timeZoneId").error === undefined) {
-      formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
-    }
-  }, [saving, form]);
 
   async function save(changes: Update) {
     setProblem(null);
@@ -208,12 +198,14 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
         <Dialog.Portal>
           <Dialog.Overlay className="fixed inset-0 bg-text/40" />
           <Dialog.Content
-            // The dialog has no trigger to give focus back to, so it goes back to the button
-            // pressed. While a save is out the button is disabled, so the effect above does it.
+            // The dialog has no trigger to give focus back to, so it goes back to Save changes,
+            // unless a refused zone has already put it on the Time zone field.
             onCloseAutoFocus={(event) => {
               event.preventDefault();
-              if (!refocus.current)
-                formRef.current?.querySelector<HTMLElement>("button[type=submit]")?.focus();
+              const formElement = formRef.current;
+              if (formElement !== null && !formElement.contains(document.activeElement)) {
+                formElement.querySelector<HTMLElement>("button[type=submit]")?.focus();
+              }
             }}
             className="fixed top-1/2 left-1/2 w-[min(28rem,calc(100vw-2rem))] -translate-x-1/2 -translate-y-1/2 rounded-lg border border-border bg-surface p-6 text-text shadow-lg"
           >
@@ -227,10 +219,7 @@ function SettingsForm({ careHome }: { careHome: CareHome }) {
                 onClick={() => {
                   const changes = pending;
                   setPending(null);
-                  if (changes !== null) {
-                    refocus.current = true;
-                    void save(changes);
-                  }
+                  if (changes !== null) void save(changes);
                 }}
                 className="rounded-md bg-accent px-4 py-2 font-semibold text-on-accent"
               >
